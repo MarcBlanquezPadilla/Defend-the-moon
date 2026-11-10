@@ -16,6 +16,8 @@ public class VRJoystick : MonoBehaviour, ITransformer
     public void BeginTransform() => _held = true;
     public void EndTransform() => _held = false;
 
+    public bool IsHeld => _held;
+
     public void UpdateTransform()
     {
         Pose grabPose = _grabbable.GrabPoints[0];

@@ -22,12 +22,14 @@ public class GunController : MonoBehaviour
     private int canonNumber;
     private float timer;
     private float pitch;
+    private bool shooting ;
 
     void Awake()
     {
         canonNumber = canons.Count;
         currentCanonIndex = 0;
         timer = 0;
+        shooting = false;
 
         if (verticalRotator != null)
         {
@@ -40,7 +42,7 @@ public class GunController : MonoBehaviour
     {
         timer += Time.deltaTime;
 
-        if (timer > shootTime)
+        if (shooting && timer > shootTime)
         {
             timer = 0;
             if (canonNumber > 0)
@@ -50,22 +52,6 @@ public class GunController : MonoBehaviour
                 if (currentCanonIndex >= canonNumber) currentCanonIndex = 0;
             }
         }
-
-        float horizontalInput = 0f;
-        float verticalInput = 0f;
-
-        Keyboard currentKeyboard = Keyboard.current;
-        if (currentKeyboard != null)
-        {
-            if (currentKeyboard.dKey.isPressed || currentKeyboard.rightArrowKey.isPressed) horizontalInput += 1f;
-            if (currentKeyboard.aKey.isPressed || currentKeyboard.leftArrowKey.isPressed) horizontalInput -= 1f;
-
-            if (currentKeyboard.wKey.isPressed || currentKeyboard.upArrowKey.isPressed) verticalInput += 1f;
-            if (currentKeyboard.sKey.isPressed || currentKeyboard.downArrowKey.isPressed) verticalInput -= 1f;
-        }
-
-        MoveHorizontal(horizontalInput);
-        MoveVertical(verticalInput);
     }
 
     public void MoveHorizontal(float value)
@@ -87,5 +73,10 @@ public class GunController : MonoBehaviour
             Vector3 e = verticalRotator.localEulerAngles;
             verticalRotator.localEulerAngles = new Vector3(pitch, e.y, e.z);
         }
+    }
+
+    public void SetFiring(bool b)
+    {
+        shooting = b;
     }
 }

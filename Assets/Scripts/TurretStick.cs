@@ -21,6 +21,15 @@ public class TurretStick : MonoBehaviour
 
         turret.MoveHorizontal(h);
         turret.MoveVertical(vert);
+
+        if (joystick.IsHeld)
+        {
+            bool trigger = joystick.IsHeld &&
+            (OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.LTouch) ||
+             OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.RTouch));
+
+            turret.SetFiring(trigger);
+        }
     }
 
     float ApplyCurve(float value)
