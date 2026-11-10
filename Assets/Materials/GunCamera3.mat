@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GunCamera3
+  m_Shader: {fileID: 4800000, guid: 8892dbbf367081a4db3238f8d2f036b1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 8400000, guid: feb29fa3f6c2da24b81c89f6490a7b04, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Alpha: 1
+    - _BarSpeed: 0.6
+    - _BarStrength: 0.6
+    - _BarWidth: 0.12
+    - _BaseAlpha: 0.25
+    - _ChromaticAberration: 0.004
+    - _Desaturate: 1
+    - _FlickerSpeed: 20
+    - _FlickerStrength: 0.12
+    - _GlitchBands: 30
+    - _GlitchChance: 0.08
+    - _GlitchSpeed: 8
+    - _GlitchStrength: 0.05
+    - _GridDensity: 60
+    - _GridStrength: 0.08
+    - _Intensity: 4
+    - _NoiseStrength: 0.08
+    - _Pixelate: 380.8
+    - _ScanSpeed: 2
+    - _ScanlineCount: 180
+    - _ScanlineStrength: 0
+    - _Vignette: 0.8
+    m_Colors:
+    - _Tint: {r: 0.1, g: 0.8, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

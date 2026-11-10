@@ -172,7 +172,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3d28f705476c80d47acb3dfade3d3142, type: 3}
   m_Name: MetaXRFoveationFeature Standalone
   m_EditorClassIdentifier: Oculus.VR::Meta.XR.MetaXRFoveationFeature
-  m_enabled: 1
+  m_enabled: 0
   nameUi: Meta XR Foveation
   version: 1.0.0
   featureIdInternal: com.meta.openxr.feature.foveation
@@ -783,7 +783,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5019471fb2174e5c852ecd4047163007, type: 3}
   m_Name: HandInteractionProfile Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.Interactions.HandInteractionProfile
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Hand Interaction Profile
   version: 0.0.1
   featureIdInternal: com.unity.openxr.feature.input.handinteraction
@@ -987,6 +987,29 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
+--- !u!114 &1201012157001026696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6e474bff397ab5bbad2f935509283e, type: 3}
+  m_Name: MicrogestureOpenXRFeature Standalone
+  m_EditorClassIdentifier: Oculus.Interaction.UnityXR::Oculus.Interaction.Input.UnityXR.MicrogestureOpenXRFeature
+  m_enabled: 0
+  <failedInitialization>k__BackingField: 0
+  nameUi: Meta Hand Microgestures
+  version: 0.0.1
+  featureIdInternal: com.meta.openxr.feature.input.hand.microgestures
+  openxrExtensionStrings: XR_META_hand_tracking_microgestures XR_EXT_hand_interaction
+  company: Meta
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
 --- !u!114 &1251247616458614670
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1000,40 +1023,39 @@ MonoBehaviour:
   m_Name: Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: 5625480870199778591}
-  - {fileID: 1576987719436834744}
-  - {fileID: -5403244591651444760}
-  - {fileID: 2695300933617468782}
-  - {fileID: 2867657796235942184}
-  - {fileID: 8758595666761330231}
-  - {fileID: 9180491015732030632}
-  - {fileID: 3787291918084597639}
-  - {fileID: 6921402819540812651}
-  - {fileID: 3936453793016824495}
-  - {fileID: -5445037911947771751}
-  - {fileID: 8869456854250501560}
-  - {fileID: 7754764739720633879}
-  - {fileID: 1272114374587395262}
-  - {fileID: 8449965980423920851}
-  - {fileID: -3840861428514596234}
-  - {fileID: 1919013133665072458}
-  - {fileID: 1456346243659780878}
-  - {fileID: -3415797350509611424}
-  - {fileID: 2029961426890198497}
-  - {fileID: 277726558848009247}
-  - {fileID: -1389214536525566827}
-  - {fileID: 1107056476111325085}
-  - {fileID: -5377595135231939848}
-  - {fileID: 4284582221894214614}
-  - {fileID: 7852403505065710602}
-  - {fileID: 597777646668168333}
-  - {fileID: -696665793981553008}
   - {fileID: 3799250321671812304}
   - {fileID: 302808864750608028}
-  - {fileID: -894728560171895702}
-  - {fileID: -7082413438087597392}
+  - {fileID: 8869456854250501560}
   - {fileID: 1671580835200904858}
+  - {fileID: 2867657796235942184}
+  - {fileID: -894728560171895702}
+  - {fileID: 7852403505065710602}
+  - {fileID: 4284582221894214614}
+  - {fileID: -1389214536525566827}
+  - {fileID: -5445037911947771751}
+  - {fileID: 6921402819540812651}
+  - {fileID: 1919013133665072458}
+  - {fileID: -3840861428514596234}
+  - {fileID: 7754764739720633879}
+  - {fileID: 1272114374587395262}
+  - {fileID: -3415797350509611424}
+  - {fileID: 2695300933617468782}
+  - {fileID: 1456346243659780878}
+  - {fileID: 3936453793016824495}
+  - {fileID: -696665793981553008}
+  - {fileID: 597777646668168333}
+  - {fileID: -5377595135231939848}
+  - {fileID: 277726558848009247}
+  - {fileID: 1107056476111325085}
+  - {fileID: 3787291918084597639}
+  - {fileID: -5403244591651444760}
+  - {fileID: 1576987719436834744}
+  - {fileID: 9180491015732030632}
   - {fileID: -4349198415171083762}
+  - {fileID: 8758595666761330231}
+  - {fileID: 5625480870199778591}
+  - {fileID: 8449965980423920851}
+  - {fileID: 2029961426890198497}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -1166,10 +1188,6 @@ MonoBehaviour:
   required: 0
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
-  useEyeTracking: 1
-  m_SkipFDMForFinalPassesSRP: 0
-  m_SkipFDMForFinalPassesSRPOverridden: 0
-  m_EnableDynamicFoveation: 0
 --- !u!114 &2029961426890198497
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1418,16 +1436,7 @@ MonoBehaviour:
   required: 0
   customRuntimeLoaderName: 
   m_ApiLayers:
-    m_Collection:
-    - m_Json:
-        name: XR_APILAYER_METAX_operator
-        library_path: ./XrApiLayer_METAX_operator.dll
-        api_version: 1.1
-        implementation_version: 1
-        description: API layer that providing agentic interface for OpenXR
-      m_JsonFileName: XrApiLayer_METAX_operator.json
-      m_LibraryArchitecture: 1
-      m_IsEnabled: 1
+    m_Collection: []
 --- !u!114 &4894871782758311760
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1441,37 +1450,37 @@ MonoBehaviour:
   m_Name: Standalone
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.OpenXRSettings
   features:
-  - {fileID: -2182221274871719786}
-  - {fileID: -2017329272130085970}
-  - {fileID: 6726272765053702705}
-  - {fileID: -8141090351726119057}
-  - {fileID: -3608222302281816700}
   - {fileID: 4455864704190844820}
-  - {fileID: 5215289765163709794}
-  - {fileID: -2741645451504290425}
-  - {fileID: -2943273087889388461}
-  - {fileID: 3055799972025640118}
-  - {fileID: -2974420592281904306}
-  - {fileID: 27035515272773363}
-  - {fileID: 99705517610844008}
+  - {fileID: 6726272765053702705}
   - {fileID: -1238167078031634396}
-  - {fileID: -2417743577246107135}
-  - {fileID: -5973123661681667260}
-  - {fileID: -2657321434625156922}
-  - {fileID: -1066291002438122229}
-  - {fileID: 970659918418304481}
-  - {fileID: -8032258760321484063}
-  - {fileID: -6070550059625062388}
-  - {fileID: -606901903489670355}
-  - {fileID: 4357208459184828368}
-  - {fileID: -9025019680837398093}
-  - {fileID: -3346406586693670346}
-  - {fileID: 6072037286925044454}
-  - {fileID: -5703815678440052023}
-  - {fileID: 5767712459605093001}
   - {fileID: 9157847438046996239}
-  - {fileID: -714665697683582190}
+  - {fileID: 5767712459605093001}
+  - {fileID: -9025019680837398093}
+  - {fileID: -2974420592281904306}
+  - {fileID: -1066291002438122229}
+  - {fileID: 5215289765163709794}
+  - {fileID: 970659918418304481}
+  - {fileID: 27035515272773363}
+  - {fileID: -6070550059625062388}
+  - {fileID: -3608222302281816700}
+  - {fileID: -2943273087889388461}
+  - {fileID: -606901903489670355}
+  - {fileID: -5973123661681667260}
+  - {fileID: -2741645451504290425}
   - {fileID: -7390395403930703251}
+  - {fileID: -714665697683582190}
+  - {fileID: -5703815678440052023}
+  - {fileID: 6072037286925044454}
+  - {fileID: 3055799972025640118}
+  - {fileID: -8032258760321484063}
+  - {fileID: -2017329272130085970}
+  - {fileID: -2657321434625156922}
+  - {fileID: -3346406586693670346}
+  - {fileID: -8141090351726119057}
+  - {fileID: -2182221274871719786}
+  - {fileID: -2417743577246107135}
+  - {fileID: 99705517610844008}
+  - {fileID: 4357208459184828368}
   customLoaderName: 
   m_renderMode: 1
   m_latencyOptimization: 0
@@ -1512,10 +1521,6 @@ MonoBehaviour:
   required: 0
   customRuntimeLoaderName: 
   enableSubsampledLayout: 0
-  useEyeTracking: 1
-  m_SkipFDMForFinalPassesSRP: 0
-  m_SkipFDMForFinalPassesSRPOverridden: 0
-  m_EnableDynamicFoveation: 0
 --- !u!114 &5625480870199778591
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1628,6 +1633,29 @@ MonoBehaviour:
   targetOpenXRApiVersion: 
   required: 0
   customRuntimeLoaderName: 
+--- !u!114 &7411619580168960537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f6e474bff397ab5bbad2f935509283e, type: 3}
+  m_Name: MicrogestureOpenXRFeature Android
+  m_EditorClassIdentifier: Oculus.Interaction.UnityXR::Oculus.Interaction.Input.UnityXR.MicrogestureOpenXRFeature
+  m_enabled: 0
+  <failedInitialization>k__BackingField: 0
+  nameUi: Meta Hand Microgestures
+  version: 0.0.1
+  featureIdInternal: com.meta.openxr.feature.input.hand.microgestures
+  openxrExtensionStrings: XR_META_hand_tracking_microgestures XR_EXT_hand_interaction
+  company: Meta
+  priority: 0
+  targetOpenXRApiVersion: 
+  required: 0
+  customRuntimeLoaderName: 
 --- !u!114 &7754764739720633879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1728,7 +1756,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01512f11fe5096443ad972feb69271f6, type: 3}
   m_Name: SpaceWarpFeature Android
   m_EditorClassIdentifier: Unity.XR.OpenXR::UnityEngine.XR.OpenXR.Features.SpaceWarpFeature
-  m_enabled: 0
+  m_enabled: 1
   nameUi: Application SpaceWarp
   version: 1.0.0
   featureIdInternal: com.unity.openxr.feature.spacewarp
