@@ -8226,6 +8226,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Metralleta1
       objectReference: {fileID: 0}
+    - target: {fileID: 2111743776449613544, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     - target: {fileID: 2447338787292671556, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 30.1
@@ -9790,6 +9794,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Metralleta2
       objectReference: {fileID: 0}
+    - target: {fileID: 2111743776449613544, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
+      objectReference: {fileID: 0}
     - target: {fileID: 2447338787292671556, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
       propertyPath: m_LocalPosition.x
       value: -29.71
@@ -10870,6 +10878,10 @@ PrefabInstance:
     - target: {fileID: 45610031851508561, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
       propertyPath: m_Name
       value: Metralleta4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2111743776449613544, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 2447338787292671556, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -17628,6 +17640,10 @@ PrefabInstance:
     - target: {fileID: 45610031851508561, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
       propertyPath: m_Name
       value: Metralleta3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2111743776449613544, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 2447338787292671556, guid: ccf303b164da20241bef9e8c98739f7c, type: 3}
       propertyPath: m_LocalPosition.x
