@@ -5051,6 +5051,8 @@ MonoBehaviour:
   - {fileID: 7111292768608749515}
   - {fileID: 6349885106925378045}
   shootTime: 0.3
+  minPitch: -45
+  maxPitch: 45
 --- !u!1 &3508867044725155744
 GameObject:
   m_ObjectHideFlags: 0

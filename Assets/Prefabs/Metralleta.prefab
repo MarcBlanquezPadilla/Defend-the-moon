@@ -56,6 +56,8 @@ MonoBehaviour:
   - {fileID: 7936332018215394734}
   - {fileID: 8583372995903954064}
   shootTime: 0.3
+  minPitch: -45
+  maxPitch: 45
 --- !u!1 &395103164830722408
 GameObject:
   m_ObjectHideFlags: 0
@@ -59273,6 +59275,8 @@ MonoBehaviour:
   rotationSpeed: 90
   canons: []
   shootTime: 0
+  minPitch: -20
+  maxPitch: 60
 --- !u!1 &4111357881590521401
 GameObject:
   m_ObjectHideFlags: 0

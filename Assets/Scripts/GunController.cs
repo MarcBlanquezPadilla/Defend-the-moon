@@ -13,16 +13,27 @@ public class GunController : MonoBehaviour
     public List<Canon> canons;
     public float shootTime = 0.3f;
 
+    [Header("AIM")]
+    public float minPitch = -20f;
+    public float maxPitch = 60f;
+
 
     private int currentCanonIndex;
     private int canonNumber;
     private float timer;
-   
+    private float pitch;
+
     void Awake()
     {
         canonNumber = canons.Count;
         currentCanonIndex = 0;
         timer = 0;
+
+        if (verticalRotator != null)
+        {
+            pitch = verticalRotator.localEulerAngles.x;
+            if (pitch > 180f) pitch -= 360f;
+        }
     }
 
     void Update()
@@ -59,7 +70,6 @@ public class GunController : MonoBehaviour
 
     public void MoveHorizontal(float value)
     {
-        Debug.Log("Input horizontal recibido: " + value);
         if (horizontalRotator != null)
         {
             float rotationAmount = value * rotationSpeed * Time.deltaTime;
@@ -69,11 +79,13 @@ public class GunController : MonoBehaviour
 
     public void MoveVertical(float value)
     {
-        Debug.Log("Input vertical recibido: " + value);
         if (verticalRotator != null)
         {
-            float rotationAmount = value * rotationSpeed * Time.deltaTime;
-            verticalRotator.Rotate(Vector3.right, rotationAmount);
+            pitch += value * rotationSpeed * Time.deltaTime;
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+
+            Vector3 e = verticalRotator.localEulerAngles;
+            verticalRotator.localEulerAngles = new Vector3(pitch, e.y, e.z);
         }
     }
 }
