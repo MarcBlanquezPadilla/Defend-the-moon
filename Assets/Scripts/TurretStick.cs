@@ -22,9 +22,7 @@ public class TurretStick : MonoBehaviour
         turret.MoveHorizontal(h);
         turret.MoveVertical(vert);
 
-        bool triggerPressed = OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.LTouch) ||
-                             OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.RTouch) ||
-                             Input.GetMouseButton(0);
+        bool triggerPressed = OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.RTouch) || Input.GetMouseButton(0);
 
         if (triggerPressed && joystick.IsHeld)
         {
