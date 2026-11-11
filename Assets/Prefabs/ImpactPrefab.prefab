@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7906032544208212053}
   - component: {fileID: 7363776626028099021}
   - component: {fileID: 6677581378675203290}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Sparks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4907,9 +4907,9 @@ GameObject:
   - component: {fileID: 8979206520961294605}
   - component: {fileID: 4320743317243334829}
   - component: {fileID: 3959476103637251236}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: ImpactPrefab
-  m_TagString: Untagged
+  m_TagString: Bullet
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -9837,7 +9837,7 @@ GameObject:
   - component: {fileID: 8350645319034519121}
   - component: {fileID: 5485490932397418479}
   - component: {fileID: 7222326663801427765}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Debris
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14731,7 +14731,7 @@ GameObject:
   - component: {fileID: 4995249033290375419}
   - component: {fileID: 4519528551046140100}
   - component: {fileID: 6724190224055978248}
-  m_Layer: 7
+  m_Layer: 0
   m_Name: Dust
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -14,12 +15,13 @@ public class WaveSpawner : MonoBehaviour
     public int initialEnemyCount = 5;       // Robots a la 1a onada
     public int extraEnemiesPerWave = 3;     // Quants robots més surten a cada nova onada
     public float timeBetweenSpawns = 0.8f;  // Temps entre cada robot de la mateixa onada
-    public float timeBetweenWaves = 6f;     // Descans entre onades
+    public float timeBetweenWaves = 6f;     // Descans un cop eliminats tots els robots
 
     [Tooltip("Si és true, tria un dels 4 rectangles a l'atzar. Si és false, va en ordre (1, 2, 3, 4)")]
     public bool randomSpawnZone = true;
 
     private int currentWave = 0;
+    private List<GameObject> activeEnemies = new List<GameObject>();
 
     void Start()
     {
@@ -47,16 +49,27 @@ public class WaveSpawner : MonoBehaviour
                 yield return new WaitForSeconds(timeBetweenSpawns);
             }
 
-            // Esperem abans de llançar la següent onada
+            // Esperem aquí fins que la llista d'enemics actius quedi completament buida (0 robots a l'escena)
+            yield return new WaitUntil(() => AreAllEnemiesDestroyed());
+
+            Debug.Log($"Onada {currentWave} superada! Propera onada en {timeBetweenWaves} segons...");
+
+            // Un cop no queda cap robot, esperem el temps de descans abans de la següent onada
             yield return new WaitForSeconds(timeBetweenWaves);
         }
+    }
+
+    private bool AreAllEnemiesDestroyed()
+    {
+        // Elimina de la llista tots els robots que ja han fet Destroy(gameObject)
+        activeEnemies.RemoveAll(enemy => enemy == null);
+        return activeEnemies.Count == 0;
     }
 
     private void SpawnEnemyInZone(BoxCollider zone)
     {
         Vector3 randomPoint = GetRandomPointInBox(zone);
 
-        // Ampliem el radi de 5f a 20f perquè sempre trobi el NavMesh encara que el rectangle sigui gran o alt
         if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, 20f, NavMesh.AllAreas))
         {
             randomPoint = hit.position;
@@ -64,13 +77,15 @@ public class WaveSpawner : MonoBehaviour
 
         GameObject newEnemy = Instantiate(enemyPrefab, randomPoint, zone.transform.rotation);
 
+        // Afegim el robot acabat de crear a la llista de control
+        activeEnemies.Add(newEnemy);
+
         if (newEnemy.TryGetComponent<EnemyController>(out EnemyController controller))
         {
             controller.SetTarget(targetPoint);
         }
     }
 
-    // Calcula una posició aleatòria dins de tot el rectangle ( fins i tot si el gires )
     private Vector3 GetRandomPointInBox(BoxCollider box)
     {
         Vector3 extents = box.size * 0.5f;
