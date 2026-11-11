@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: GunCamera1
-  m_Shader: {fileID: 4800000, guid: 8892dbbf367081a4db3238f8d2f036b1, type: 3}
+  m_Shader: {fileID: 4800000, guid: d2c1d7ec4832dab4faad1e837be1cd52, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -46,7 +46,7 @@ Material:
     - _GridStrength: 0.08
     - _Intensity: 4
     - _NoiseStrength: 0.08
-    - _Pixelate: 380.8
+    - _Pixelate: 600
     - _ScanSpeed: 2
     - _ScanlineCount: 180
     - _ScanlineStrength: 0

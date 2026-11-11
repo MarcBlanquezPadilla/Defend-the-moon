@@ -49,7 +49,7 @@ MonoBehaviour:
   joystick: {fileID: 5048593434956461901}
   turret: {fileID: 0}
   invertHorizontal: 0
-  invertVertical: 0
+  invertVertical: 1
   response:
     serializedVersion: 2
     m_Curve:
