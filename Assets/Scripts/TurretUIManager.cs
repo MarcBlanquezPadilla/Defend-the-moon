@@ -11,6 +11,7 @@ public class TurretUIManager : MonoBehaviour
     [SerializeField] private GameObject ammoPanel;
     [SerializeField] private GameObject overheatPanel;
     [SerializeField] private GameObject pauseMenuPanel;
+    [SerializeField] private GameObject creditsPanel;
 
     [SerializeField] private TextMeshProUGUI ammoText;
     [SerializeField] private Image overheatBar;
@@ -26,12 +27,17 @@ public class TurretUIManager : MonoBehaviour
     private float currentHeat = 0f;
     private bool isOverheated = false;
     private bool isPaused = false;
+    private bool waveStarted = false;
 
     private void Start()
     {
         currentAmmo = maxAmmo;
+        Time.timeScale = 1f;
         ApplyDisplayMode();
         UpdateUI();
+
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
     }
 
     private void Update()
@@ -57,7 +63,7 @@ public class TurretUIManager : MonoBehaviour
 
     public void OnShotFired()
     {
-        if (currentAmmo <= 0 || isOverheated) return;
+        if (currentAmmo <= 0 || isOverheated || isPaused) return;
 
         currentAmmo--;
         currentHeat += heatPerShot;
@@ -72,10 +78,17 @@ public class TurretUIManager : MonoBehaviour
         UpdateUI();
     }
 
+    public void StartWave()
+    {
+        waveStarted = true;
+        Debug.Log("Ronda d'enemics iniciada!");
+    }
+
     public void TogglePause()
     {
         isPaused = !isPaused;
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(isPaused);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
         Time.timeScale = isPaused ? 0f : 1f;
     }
 
@@ -86,8 +99,31 @@ public class TurretUIManager : MonoBehaviour
         currentHeat = 0f;
         isOverheated = false;
         isPaused = false;
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
+        waveStarted = false;
+
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+
         UpdateUI();
+    }
+
+    public void OpenCredits()
+    {
+        if (creditsPanel != null) creditsPanel.SetActive(true);
+    }
+
+    public void CloseCredits()
+    {
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+    }
+
+    public void ExitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
     public bool CanShoot() => currentAmmo > 0 && !isOverheated && !isPaused;
