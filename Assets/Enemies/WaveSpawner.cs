@@ -15,7 +15,7 @@ public class WaveSpawner : MonoBehaviour
     public int initialEnemyCount = 5;       // Robots a la 1a onada
     public int extraEnemiesPerWave = 3;     // Quants robots més surten a cada nova onada
     public float timeBetweenSpawns = 0.8f;  // Temps entre cada robot de la mateixa onada
-    public float timeBetweenWaves = 6f;     // Descans un cop eliminats tots els robots
+    public float timeBetweenWaves = 8f;     // Descans un cop eliminats tots els robots
 
     [Tooltip("Si és true, tria un dels 4 rectangles a l'atzar. Si és false, va en ordre (1, 2, 3, 4)")]
     public bool randomSpawnZone = true;

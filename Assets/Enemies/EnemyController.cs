@@ -76,10 +76,17 @@ public class EnemyController : MonoBehaviour
     {
         if (isDead) return;
 
+        // 1. Si toca una bala de la torreta -> fa l'animació de mort i desapareix al cap d'uns segons
         if (other.CompareTag("Bullet"))
         {
             TakeHit();
             Destroy(other.gameObject);
+        }
+        // 2. Si arriba i toca la caseta -> es destrueix a l'instant sense animació
+        else if (other.CompareTag("Base"))
+        {
+            isDead = true;
+            Destroy(gameObject); // Desapareix immediatament al mateix frame
         }
     }
 }

@@ -32,6 +32,7 @@ TagManager:
   - QDSUIToggleCheckboxRadio
   - QDSUIToggleThumbnail
   - Bullet
+  - Base
   layers:
   - Default
   - TransparentFX
