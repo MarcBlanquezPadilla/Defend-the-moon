@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7289166462224063027}
   - component: {fileID: 5385253713534304361}
   m_Layer: 0
-  m_Name: MuzzleLight
+  m_Name: MuzzleParticles
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
