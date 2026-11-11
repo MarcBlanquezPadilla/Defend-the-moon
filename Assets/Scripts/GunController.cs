@@ -1,99 +1,73 @@
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class GunController : MonoBehaviour
 {
-    public TurretUIManager uiManager;
+    [SerializeField] private TurretUIManager uiManager;
+    [SerializeField] private Canon[] canons;
+    [SerializeField] private Transform horizontalRotator;
+    [SerializeField] private Transform verticalRotator;
+    [SerializeField] private float rotationSpeed = 90f;
+    [SerializeField] private float minPitch = -20f;
+    [SerializeField] private float maxPitch = 45f;
+    [SerializeField] private float fireRate = 0.15f;
 
-    [Header("TURRET")]
-    public Transform horizontalRotator;
-    public Transform verticalRotator;
-    public float rotationSpeed = 90f;
+    private float currentPitch = 0f;
+    private float nextFireTime = 0f;
+    private int currentCanonIndex = 0;
 
-    [Header("SHOOT")]
-    public List<Canon> canons;
-    public float shootTime = 0.3f;
-
-    [Header("AIM")]
-    public float minPitch = -20f; 
-    public float maxPitch = 60f;
-
-
-    private int currentCanonIndex;
-    private int canonNumber;
-    private float timer;
-    private float pitch;
-    private bool shooting ;
-
-    void Awake()
+    private void Awake()
     {
-        canonNumber = canons.Count;
-        currentCanonIndex = 0;
-        timer = 0;
-        shooting = false;
-
-        if (verticalRotator != null)
+        if (canons == null || canons.Length == 0)
         {
-            pitch = verticalRotator.localEulerAngles.x;
-            if (pitch > 180f) pitch -= 360f;
+            canons = GetComponentsInChildren<Canon>();
         }
     }
 
-    void Update()
+    public void MoveHorizontal(float input)
     {
-        timer += Time.deltaTime;
+        if (horizontalRotator == null || Mathf.Abs(input) < 0.01f) return;
+        horizontalRotator.Rotate(Vector3.up, input * rotationSpeed * Time.deltaTime, Space.Self);
+    }
 
-        if (shooting && timer > shootTime)
+    public void MoveVertical(float input)
+    {
+        if (verticalRotator == null || Mathf.Abs(input) < 0.01f) return;
+        currentPitch = Mathf.Clamp(currentPitch - input * rotationSpeed * Time.deltaTime, minPitch, maxPitch);
+        verticalRotator.localEulerAngles = new Vector3(currentPitch, 0f, 0f);
+    }
+
+    public void Shoot()
+    {
+        if (uiManager != null && !uiManager.CanShoot())
         {
-            timer = 0;
-            if (canonNumber > 0)
-            {
-                canons[currentCanonIndex].Shoot();
-                currentCanonIndex++;
-                if (currentCanonIndex >= canonNumber) currentCanonIndex = 0;
-            }
+            return;
         }
 
-        if (shooting && timer > shootTime)
+        if (Time.time >= nextFireTime)
         {
-            timer = 0;
-            if (canonNumber > 0)
-            {
-                canons[currentCanonIndex].Shoot(); 
-                currentCanonIndex++;
-                if (currentCanonIndex >= canonNumber) currentCanonIndex = 0;
+            nextFireTime = Time.time + fireRate;
+            FireSingleCanon();
 
-               
-                if (uiManager != null) uiManager.OnShotFired();
+            if (uiManager != null)
+            {
+                uiManager.OnShotFired();
             }
         }
     }
 
-    public void MoveHorizontal(float value)
+    private void FireSingleCanon()
     {
-        if (horizontalRotator != null)
+        if (canons == null || canons.Length == 0) return;
+
+        if (canons[currentCanonIndex] != null)
         {
-            float rotationAmount = value * rotationSpeed * Time.deltaTime;
-            horizontalRotator.Rotate(Vector3.up, rotationAmount);
+            canons[currentCanonIndex].Shoot();
         }
+
+        currentCanonIndex = (currentCanonIndex + 1) % canons.Length;
     }
 
-    public void MoveVertical(float value)
+    public void SetFiring(bool firing)
     {
-        if (verticalRotator != null)
-        {
-            pitch += value * rotationSpeed * Time.deltaTime;
-            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
-
-            Vector3 e = verticalRotator.localEulerAngles;
-            verticalRotator.localEulerAngles = new Vector3(pitch, e.y, e.z);
-        }
     }
-
-    public void SetFiring(bool b)
-    {
-        shooting = b;
-    }
-
 }

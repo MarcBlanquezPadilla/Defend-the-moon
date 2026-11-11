@@ -4,20 +4,19 @@ using TMPro;
 
 public class TurretUIManager : MonoBehaviour
 {
-    public enum DisplayMode { FullHUD, AmmoOnly, OverheatOnly, PauseMenuOnly }
-
-    [SerializeField] private DisplayMode displayMode = DisplayMode.FullHUD;
-
-    [SerializeField] private GameObject ammoPanel;
-    [SerializeField] private GameObject overheatPanel;
+    [Header("Panells del Menú")]
     [SerializeField] private GameObject pauseMenuPanel;
     [SerializeField] private GameObject creditsPanel;
 
+    [Header("Elements de Stats UI")]
     [SerializeField] private TextMeshProUGUI ammoText;
+    [SerializeField] private TextMeshProUGUI enemiesText;
     [SerializeField] private Image overheatBar;
 
+    [Header("Referència a la Torreta")]
     [SerializeField] private GunController turret;
 
+    [Header("Paràmetres de Torreta")]
     public int maxAmmo = 150;
     public float maxHeat = 100f;
     [SerializeField] private float heatPerShot = 6f;
@@ -25,19 +24,20 @@ public class TurretUIManager : MonoBehaviour
 
     private int currentAmmo;
     private float currentHeat = 0f;
+    private int remainingEnemies = 0;
     private bool isOverheated = false;
     private bool isPaused = false;
-    private bool waveStarted = false;
 
     private void Start()
     {
-        currentAmmo = maxAmmo;
         Time.timeScale = 1f;
-        ApplyDisplayMode();
-        UpdateUI();
+        currentAmmo = maxAmmo;
+        currentHeat = 0f;
 
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
         if (creditsPanel != null) creditsPanel.SetActive(false);
+
+        UpdateUI();
     }
 
     private void Update()
@@ -78,10 +78,24 @@ public class TurretUIManager : MonoBehaviour
         UpdateUI();
     }
 
+    public void SetEnemyCount(int count)
+    {
+        remainingEnemies = count;
+        UpdateEnemiesUI();
+    }
+
+    public void OnEnemyKilled()
+    {
+        if (remainingEnemies > 0)
+        {
+            remainingEnemies--;
+            UpdateEnemiesUI();
+        }
+    }
+
     public void StartWave()
     {
-        waveStarted = true;
-        Debug.Log("Ronda d'enemics iniciada!");
+        Debug.Log("START CLICAT: Generant enemics!");
     }
 
     public void TogglePause()
@@ -95,11 +109,10 @@ public class TurretUIManager : MonoBehaviour
     public void ResetGame()
     {
         Time.timeScale = 1f;
+        isPaused = false;
         currentAmmo = maxAmmo;
         currentHeat = 0f;
         isOverheated = false;
-        isPaused = false;
-        waveStarted = false;
 
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
         if (creditsPanel != null) creditsPanel.SetActive(false);
@@ -109,12 +122,14 @@ public class TurretUIManager : MonoBehaviour
 
     public void OpenCredits()
     {
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
         if (creditsPanel != null) creditsPanel.SetActive(true);
     }
 
     public void CloseCredits()
     {
         if (creditsPanel != null) creditsPanel.SetActive(false);
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
     }
 
     public void ExitGame()
@@ -128,26 +143,25 @@ public class TurretUIManager : MonoBehaviour
 
     public bool CanShoot() => currentAmmo > 0 && !isOverheated && !isPaused;
 
-    public void ApplyDisplayMode()
-    {
-        if (ammoPanel != null) ammoPanel.SetActive(displayMode == DisplayMode.FullHUD || displayMode == DisplayMode.AmmoOnly);
-        if (overheatPanel != null) overheatPanel.SetActive(displayMode == DisplayMode.FullHUD || displayMode == DisplayMode.OverheatOnly);
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(displayMode == DisplayMode.PauseMenuOnly);
-    }
-
     private void UpdateUI()
     {
         UpdateAmmoUI();
         UpdateHeatUI();
+        UpdateEnemiesUI();
     }
 
     private void UpdateAmmoUI()
     {
-        if (ammoText != null) ammoText.text = $"MUNICIO: {currentAmmo}/{maxAmmo}";
+        if (ammoText != null) ammoText.text = $"BALES: {currentAmmo}/{maxAmmo}";
     }
 
     private void UpdateHeatUI()
     {
         if (overheatBar != null) overheatBar.fillAmount = currentHeat / maxHeat;
+    }
+
+    private void UpdateEnemiesUI()
+    {
+        if (enemiesText != null) enemiesText.text = $"ENEMICS: {remainingEnemies}";
     }
 }

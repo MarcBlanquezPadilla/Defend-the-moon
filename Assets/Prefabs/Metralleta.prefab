@@ -45,9 +45,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34266ab7635e5594a9c5c2318cf3fca8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunController
-  horizontalRotator: {fileID: 2448834758583328134}
-  verticalRotator: {fileID: 4944105972546455937}
-  rotationSpeed: 90
+  uiManager: {fileID: 0}
   canons:
   - {fileID: 5326230015729675656}
   - {fileID: 3422241502470188168}
@@ -55,9 +53,12 @@ MonoBehaviour:
   - {fileID: 8262926017662862517}
   - {fileID: 7936332018215394734}
   - {fileID: 8583372995903954064}
-  shootTime: 0.3
+  horizontalRotator: {fileID: 2448834758583328134}
+  verticalRotator: {fileID: 4944105972546455937}
+  rotationSpeed: 90
   minPitch: -45
   maxPitch: 45
+  fireRate: 0.15
 --- !u!1 &831905665173149808
 GameObject:
   m_ObjectHideFlags: 0
@@ -212,7 +213,7 @@ GameObject:
   - component: {fileID: 6416894014651967825}
   m_Layer: 1
   m_Name: GunCamera
-  m_TagString: MainCamera
+  m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -273,7 +274,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 8400000, guid: 618cbcd46bfae55469246ca53cf429e0, type: 2}
+  m_TargetTexture: {fileID: 8400000, guid: 3a18ab1a67a30c0498f93a564c6d85fc, type: 2}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -530,13 +531,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34266ab7635e5594a9c5c2318cf3fca8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunController
+  uiManager: {fileID: 0}
+  canons: []
   horizontalRotator: {fileID: 0}
   verticalRotator: {fileID: 0}
   rotationSpeed: 90
-  canons: []
-  shootTime: 0
   minPitch: -20
   maxPitch: 60
+  fireRate: 0.15
 --- !u!1 &4383011563696883165
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,15 +2,15 @@ using UnityEngine;
 
 public class TurretStick : MonoBehaviour
 {
-    [SerializeField] VRJoystick joystick;
-    [SerializeField] GunController turret;
+    [SerializeField] private VRJoystick joystick;
+    [SerializeField] private GunController turret;
 
     [Header("Ajustes")]
-    [SerializeField] bool invertHorizontal = false;
-    [SerializeField] bool invertVertical = false;
-    [SerializeField] AnimationCurve response = AnimationCurve.Linear(0, 0, 1, 1);
+    [SerializeField] private bool invertHorizontal = false;
+    [SerializeField] private bool invertVertical = false;
+    [SerializeField] private AnimationCurve response = AnimationCurve.Linear(0, 0, 1, 1);
 
-    void Update()
+    private void Update()
     {
         if (joystick == null || turret == null) return;
 
@@ -22,17 +22,17 @@ public class TurretStick : MonoBehaviour
         turret.MoveHorizontal(h);
         turret.MoveVertical(vert);
 
-        if (joystick.IsHeld)
-        {
-            bool trigger = joystick.IsHeld &&
-            (OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.LTouch) ||
-             OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.RTouch));
+        bool triggerPressed = OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.LTouch) ||
+                             OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger, OVRInput.Controller.RTouch) ||
+                             Input.GetMouseButton(0);
 
-            turret.SetFiring(trigger);
+        if (triggerPressed && joystick.IsHeld)
+        {
+            turret.Shoot();
         }
     }
 
-    float ApplyCurve(float value)
+    private float ApplyCurve(float value)
     {
         return Mathf.Sign(value) * response.Evaluate(Mathf.Abs(value));
     }
