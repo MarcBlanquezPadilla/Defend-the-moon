@@ -16,10 +16,6 @@ public class Canon : MonoBehaviour
     [SerializeField] GameObject impactParticlesPrefab;
 
 
-    private void Awake()
-    {
-    }
-
     public void Shoot()
     {
         Vector3 origin = transform.position;

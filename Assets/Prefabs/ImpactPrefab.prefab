@@ -4908,7 +4908,7 @@ GameObject:
   - component: {fileID: 4320743317243334829}
   - component: {fileID: 3959476103637251236}
   m_Layer: 7
-  m_Name: GroundImpact
+  m_Name: ImpactPrefab
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
