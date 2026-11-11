@@ -4,6 +4,8 @@ using UnityEngine.InputSystem;
 
 public class GunController : MonoBehaviour
 {
+    public TurretUIManager uiManager;
+
     [Header("TURRET")]
     public Transform horizontalRotator;
     public Transform verticalRotator;
@@ -14,7 +16,7 @@ public class GunController : MonoBehaviour
     public float shootTime = 0.3f;
 
     [Header("AIM")]
-    public float minPitch = -20f;
+    public float minPitch = -20f; 
     public float maxPitch = 60f;
 
 
@@ -52,6 +54,20 @@ public class GunController : MonoBehaviour
                 if (currentCanonIndex >= canonNumber) currentCanonIndex = 0;
             }
         }
+
+        if (shooting && timer > shootTime)
+        {
+            timer = 0;
+            if (canonNumber > 0)
+            {
+                canons[currentCanonIndex].Shoot(); 
+                currentCanonIndex++;
+                if (currentCanonIndex >= canonNumber) currentCanonIndex = 0;
+
+               
+                if (uiManager != null) uiManager.OnShotFired();
+            }
+        }
     }
 
     public void MoveHorizontal(float value)
@@ -79,4 +95,5 @@ public class GunController : MonoBehaviour
     {
         shooting = b;
     }
+
 }
