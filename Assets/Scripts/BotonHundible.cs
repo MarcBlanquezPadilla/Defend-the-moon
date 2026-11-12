@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 public class BotonHundible : MonoBehaviour
 {
@@ -9,7 +9,7 @@ public class BotonHundible : MonoBehaviour
     [Header("Identificador de Torreta (0, 1, 2 o 3)")]
     [SerializeField] private int turretIndex = 0;
 
-    [Header("�udio (Opcional)")]
+    [Header("Àudio (Opcional)")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip pressSound;
 
@@ -35,6 +35,10 @@ public class BotonHundible : MonoBehaviour
         if (audioSource != null && pressSound != null)
         {
             audioSource.PlayOneShot(pressSound);
+        }
+        else if (AudioManager.Instance != null)
+        {
+            AudioManager.Instance.PlayButtonPressed(transform.position);
         }
 
         if (WaveSpawner.Instance != null)

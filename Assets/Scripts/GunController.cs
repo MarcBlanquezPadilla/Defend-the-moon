@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using UnityEngine;
 
 public class GunController : MonoBehaviour
@@ -91,6 +91,7 @@ public class GunController : MonoBehaviour
         }
 
         currentCanonIndex = (currentCanonIndex + 1) % canons.Length;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayTurretShot(transform.position);
     }
 
     private void AddHeat(float amount)

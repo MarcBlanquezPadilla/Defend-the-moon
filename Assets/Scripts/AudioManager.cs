@@ -1,0 +1,165 @@
+using UnityEngine;
+
+public class AudioManager : MonoBehaviour
+{
+    private static AudioManager _instance;
+    public static AudioManager Instance
+    {
+        get
+        {
+            if (_instance == null)
+            {
+                _instance = FindObjectOfType<AudioManager>();
+                if (_instance == null)
+                {
+                    GameObject go = new GameObject("AudioManager");
+                    _instance = go.AddComponent<AudioManager>();
+                    DontDestroyOnLoad(go);
+                }
+            }
+            return _instance;
+        }
+    }
+
+    [Header("Audio Clips")]
+    [SerializeField] private AudioClip backgroundMusic;
+    [SerializeField] private AudioClip buttonPressedSound;
+    [SerializeField] private AudioClip turretShotSound;
+    [SerializeField] private AudioClip startingWaveSound;
+
+    [Header("Volumes")]
+    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
+    [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.85f;
+
+    private AudioSource musicSource;
+    private AudioSource sfxSource2D;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoInitialize()
+    {
+        if (_instance == null)
+        {
+            _instance = FindObjectOfType<AudioManager>();
+            if (_instance == null)
+            {
+                GameObject go = new GameObject("AudioManager");
+                _instance = go.AddComponent<AudioManager>();
+                DontDestroyOnLoad(go);
+            }
+        }
+    }
+
+    private void Awake()
+    {
+        if (_instance != null && _instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        _instance = this;
+        DontDestroyOnLoad(gameObject);
+
+        LoadClipsIfNeeded();
+
+        // Music Source setup
+        musicSource = gameObject.AddComponent<AudioSource>();
+        musicSource.loop = true;
+        musicSource.playOnAwake = false;
+        musicSource.volume = musicVolume;
+        musicSource.spatialBlend = 0f; // 2D ambient
+
+        // 2D SFX Source setup
+        sfxSource2D = gameObject.AddComponent<AudioSource>();
+        sfxSource2D.loop = false;
+        sfxSource2D.playOnAwake = false;
+        sfxSource2D.volume = sfxVolume;
+        sfxSource2D.spatialBlend = 0f;
+
+        PlayMusic();
+    }
+
+    private void LoadClipsIfNeeded()
+    {
+        if (backgroundMusic == null)
+            backgroundMusic = Resources.Load<AudioClip>("FX/background");
+        if (buttonPressedSound == null)
+            buttonPressedSound = Resources.Load<AudioClip>("FX/button_pressed");
+        if (turretShotSound == null)
+            turretShotSound = Resources.Load<AudioClip>("FX/turret_shot");
+        if (startingWaveSound == null)
+            startingWaveSound = Resources.Load<AudioClip>("FX/starting_wave");
+
+#if UNITY_EDITOR
+        if (backgroundMusic == null)
+            backgroundMusic = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/background.wav");
+        if (buttonPressedSound == null)
+            buttonPressedSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/button_pressed.wav");
+        if (turretShotSound == null)
+            turretShotSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/turret_shot.wav");
+        if (startingWaveSound == null)
+            startingWaveSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/starting_wave.wav");
+#endif
+    }
+
+    public void PlayMusic()
+    {
+        if (musicSource == null) return;
+        if (backgroundMusic != null)
+        {
+            musicSource.clip = backgroundMusic;
+            musicSource.volume = musicVolume;
+            if (!musicSource.isPlaying)
+            {
+                musicSource.Play();
+            }
+        }
+    }
+
+    public void StopMusic()
+    {
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            musicSource.Stop();
+        }
+    }
+
+    public void PlayButtonPressed(Vector3? position = null)
+    {
+        if (buttonPressedSound == null) return;
+
+        if (position.HasValue)
+        {
+            AudioSource.PlayClipAtPoint(buttonPressedSound, position.Value, sfxVolume);
+        }
+        else if (sfxSource2D != null)
+        {
+            sfxSource2D.PlayOneShot(buttonPressedSound, sfxVolume);
+        }
+    }
+
+    public void PlayStartingWave()
+    {
+        if (startingWaveSound == null) return;
+
+        if (sfxSource2D != null)
+        {
+            sfxSource2D.PlayOneShot(startingWaveSound, sfxVolume);
+        }
+    }
+
+    public void PlayTurretShot(Vector3? position = null)
+    {
+        if (turretShotSound == null) return;
+
+        if (position.HasValue)
+        {
+            AudioSource.PlayClipAtPoint(turretShotSound, position.Value, sfxVolume);
+        }
+        else if (sfxSource2D != null)
+        {
+            sfxSource2D.PlayOneShot(turretShotSound, sfxVolume);
+        }
+    }
+}
+

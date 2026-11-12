@@ -1,4 +1,4 @@
-using System.Collections;
+Ôªøusing System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -7,18 +7,18 @@ public class WaveSpawner : MonoBehaviour
 {
     public static WaveSpawner Instance { get; private set; }
 
-    [Header("ReferËncies")]
+    [Header("Refer√®ncies")]
     public GameObject enemyPrefab;
-    [Tooltip("Los 4 puntos objetivo. Cada enemigo va al m·s cercano a su punto de spawn")]
+    [Tooltip("Los 4 puntos objetivo. Cada enemigo va al m√°s cercano a su punto de spawn")]
     public Transform[] targetPoints;
 
-    [Tooltip("Les 4 zones de spawn correlatives a les 4 torretes (Õndex 0, 1, 2, 3)")]
+    [Tooltip("Les 4 zones de spawn correlatives a les 4 torretes (√çndex 0, 1, 2, 3)")]
     public BoxCollider[] spawnZones;
 
     [Header("UI Managers de les 4 Torretes")]
     [SerializeField] private TurretUIManager[] turretUIs;
 
-    [Header("ConfiguraciÛ d'Onades")]
+    [Header("Configuraci√≥ d'Onades")]
     public int initialEnemyCount = 5;
     public int extraEnemiesPerWave = 3;
     public float timeBetweenSpawns = 0.8f;
@@ -58,6 +58,7 @@ public class WaveSpawner : MonoBehaviour
         currentWave++;
 
         UpdateAllUIsStatus(0);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayStartingWave();
 
         int enemiesToSpawn = initialEnemyCount + ((currentWave - 1) * extraEnemiesPerWave);
         BoxCollider activeZone = spawnZones[turretIndex];

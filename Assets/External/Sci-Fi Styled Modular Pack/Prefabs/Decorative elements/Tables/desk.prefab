@@ -1005,7 +1005,7 @@ MonoBehaviour:
   _maxSelectingInteractors: -1
   _data: {fileID: 0}
   _pointableElement: {fileID: 2755266795490268397}
-  _surfacePatch: {fileID: 0}
+  _surfacePatch: {fileID: 2840236246186108194}
   _enterHoverNormal: 0.15
   _enterHoverTangent: 0
   _exitHoverNormal: 0.2
@@ -4036,7 +4036,7 @@ MonoBehaviour:
   _maxSelectingInteractors: -1
   _data: {fileID: 0}
   _pointableElement: {fileID: 2741790626321789724}
-  _surfacePatch: {fileID: 0}
+  _surfacePatch: {fileID: 5723769200192067813}
   _enterHoverNormal: 0.15
   _enterHoverTangent: 0
   _exitHoverNormal: 0.2
