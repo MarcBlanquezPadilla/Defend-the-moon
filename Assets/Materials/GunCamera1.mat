@@ -34,19 +34,19 @@ Material:
     - _BarStrength: 0.6
     - _BarWidth: 0.12
     - _BaseAlpha: 0.25
-    - _ChromaticAberration: 0.004
+    - _ChromaticAberration: 0.001
     - _Desaturate: 1
     - _FlickerSpeed: 20
     - _FlickerStrength: 0.12
     - _GlitchBands: 30
-    - _GlitchChance: 0.08
+    - _GlitchChance: 0.04
     - _GlitchSpeed: 8
-    - _GlitchStrength: 0.05
-    - _GridDensity: 60
-    - _GridStrength: 0.08
+    - _GlitchStrength: 0.041
+    - _GridDensity: 27.96
+    - _GridStrength: 0.043
     - _Intensity: 4
     - _NoiseStrength: 0.08
-    - _Pixelate: 600
+    - _Pixelate: 1000
     - _ScanSpeed: 2
     - _ScanlineCount: 180
     - _ScanlineStrength: 0
