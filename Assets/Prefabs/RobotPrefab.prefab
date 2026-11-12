@@ -685,6 +685,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   destroyDelay: 4
+  dmg: 5
 --- !u!1 &3424615541896847619 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4108626621293059408, guid: e84625d8623f5ec488b86284f3cedb06, type: 3}
