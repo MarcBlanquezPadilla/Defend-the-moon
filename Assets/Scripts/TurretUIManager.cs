@@ -8,10 +8,15 @@ public class TurretUIManager : MonoBehaviour
     [SerializeField] private GameObject pauseMenuPanel;
     [SerializeField] private GameObject creditsPanel;
 
-    [Header("Elements de Stats UI")]
+    [Header("Elements de Stats UI (Pantalla Central)")]
     [SerializeField] private TextMeshProUGUI ammoText;
     [SerializeField] private TextMeshProUGUI enemiesText;
     [SerializeField] private Image overheatBar;
+
+    [Header("Colors de la Barra d'Escalfament")]
+    [SerializeField] private Color normalColor = new Color(0f, 0.94f, 1f, 1f);
+    [SerializeField] private Color warningColor = new Color(1f, 0.6f, 0f, 1f);
+    [SerializeField] private Color overheatColor = new Color(1f, 0f, 0.2f, 1f);
 
     [Header("Referència a la Torreta")]
     [SerializeField] private GunController turret;
@@ -73,6 +78,11 @@ public class TurretUIManager : MonoBehaviour
             currentHeat = maxHeat;
             isOverheated = true;
             if (turret != null) turret.SetFiring(false);
+
+            if (Narrator.Instance != null)
+            {
+                Narrator.Instance.Say("overheat_warning");
+            }
         }
 
         UpdateUI();
@@ -95,7 +105,15 @@ public class TurretUIManager : MonoBehaviour
 
     public void StartWave()
     {
-        Debug.Log("START CLICAT: Generant enemics!");
+        Debug.Log("BOTÓ FÍSIC PREMUT: Iniciant onades d'enemics!");
+
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
+        if (creditsPanel != null) creditsPanel.SetActive(false);
+
+        if (WaveSpawner.Instance != null)
+        {
+            WaveSpawner.Instance.StartSpawner();
+        }
     }
 
     public void TogglePause()
@@ -152,12 +170,33 @@ public class TurretUIManager : MonoBehaviour
 
     private void UpdateAmmoUI()
     {
-        if (ammoText != null) ammoText.text = $"BALES: {currentAmmo}/{maxAmmo}";
+        if (ammoText != null)
+        {
+            ammoText.text = $"BALES: {currentAmmo}/{maxAmmo}";
+            ammoText.color = currentAmmo == 0 ? overheatColor : Color.white;
+        }
     }
 
     private void UpdateHeatUI()
     {
-        if (overheatBar != null) overheatBar.fillAmount = currentHeat / maxHeat;
+        if (overheatBar != null)
+        {
+            float fill = currentHeat / maxHeat;
+            overheatBar.fillAmount = fill;
+
+            if (isOverheated)
+            {
+                overheatBar.color = overheatColor;
+            }
+            else if (fill > 0.65f)
+            {
+                overheatBar.color = warningColor;
+            }
+            else
+            {
+                overheatBar.color = normalColor;
+            }
+        }
     }
 
     private void UpdateEnemiesUI()

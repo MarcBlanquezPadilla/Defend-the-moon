@@ -5,26 +5,40 @@ using UnityEngine.AI;
 
 public class WaveSpawner : MonoBehaviour
 {
+    public static WaveSpawner Instance { get; private set; }
+
     [Header("Referències")]
     public GameObject enemyPrefab;
     public Transform targetPoint;
     [Tooltip("Arrossega aquí els 4 objectes amb BoxCollider")]
     public BoxCollider[] spawnZones;
 
+    [Header("UI Managers de les Torretes")]
+    [SerializeField] private TurretUIManager[] turretUIs;
+
     [Header("Configuració d'Onades")]
-    public int initialEnemyCount = 5;       // Robots a la 1a onada
-    public int extraEnemiesPerWave = 3;     // Quants robots més surten a cada nova onada
-    public float timeBetweenSpawns = 0.8f;  // Temps entre cada robot de la mateixa onada
-    public float timeBetweenWaves = 8f;     // Descans un cop eliminats tots els robots
+    public int initialEnemyCount = 5;
+    public int extraEnemiesPerWave = 3;
+    public float timeBetweenSpawns = 0.8f;
+    public float timeBetweenWaves = 8f;
 
     [Tooltip("Si és true, tria un dels 4 rectangles a l'atzar. Si és false, va en ordre (1, 2, 3, 4)")]
     public bool randomSpawnZone = true;
 
     private int currentWave = 0;
     private List<GameObject> activeEnemies = new List<GameObject>();
+    private bool isSpawnerStarted = false;
 
-    void Start()
+    private void Awake()
     {
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
+
+    public void StartSpawner()
+    {
+        if (isSpawnerStarted) return;
+        isSpawnerStarted = true;
         StartCoroutine(WaveLoop());
     }
 
@@ -35,7 +49,11 @@ public class WaveSpawner : MonoBehaviour
             currentWave++;
             int enemiesToSpawn = initialEnemyCount + ((currentWave - 1) * extraEnemiesPerWave);
 
-            // Escollim per quin dels 4 punts sortirà tota aquesta onada
+            if (Narrator.Instance != null)
+            {
+                Narrator.Instance.Say("wave_start");
+            }
+
             int zoneIndex = randomSpawnZone
                 ? Random.Range(0, spawnZones.Length)
                 : (currentWave - 1) % spawnZones.Length;
@@ -46,23 +64,22 @@ public class WaveSpawner : MonoBehaviour
             for (int i = 0; i < enemiesToSpawn; i++)
             {
                 SpawnEnemyInZone(activeZone);
+                UpdateAllUIs();
                 yield return new WaitForSeconds(timeBetweenSpawns);
             }
 
-            // Esperem aquí fins que la llista d'enemics actius quedi completament buida (0 robots a l'escena)
             yield return new WaitUntil(() => AreAllEnemiesDestroyed());
 
             Debug.Log($"Onada {currentWave} superada! Propera onada en {timeBetweenWaves} segons...");
 
-            // Un cop no queda cap robot, esperem el temps de descans abans de la següent onada
             yield return new WaitForSeconds(timeBetweenWaves);
         }
     }
 
     private bool AreAllEnemiesDestroyed()
     {
-        // Elimina de la llista tots els robots que ja han fet Destroy(gameObject)
         activeEnemies.RemoveAll(enemy => enemy == null);
+        UpdateAllUIs();
         return activeEnemies.Count == 0;
     }
 
@@ -76,13 +93,35 @@ public class WaveSpawner : MonoBehaviour
         }
 
         GameObject newEnemy = Instantiate(enemyPrefab, randomPoint, zone.transform.rotation);
-
-        // Afegim el robot acabat de crear a la llista de control
         activeEnemies.Add(newEnemy);
 
         if (newEnemy.TryGetComponent<EnemyController>(out EnemyController controller))
         {
             controller.SetTarget(targetPoint);
+        }
+    }
+
+    public void OnEnemyDestroyed(GameObject enemy)
+    {
+        if (activeEnemies.Contains(enemy))
+        {
+            activeEnemies.Remove(enemy);
+        }
+        UpdateAllUIs();
+    }
+
+    private void UpdateAllUIs()
+    {
+        activeEnemies.RemoveAll(enemy => enemy == null);
+        int count = activeEnemies.Count;
+
+        if (turretUIs == null) return;
+        foreach (var ui in turretUIs)
+        {
+            if (ui != null)
+            {
+                ui.SetEnemyCount(count);
+            }
         }
     }
 
