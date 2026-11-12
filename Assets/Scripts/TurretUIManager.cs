@@ -27,12 +27,21 @@ public class TurretUIManager : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float healthWarningThreshold = 0.66f;
     [SerializeField, Range(0f, 1f)] private float healthCriticalThreshold = 0.33f;
 
-    [Header("Referència a la Torreta")]
+    [Header("Referencia a la Torreta")]
     [SerializeField] private GunController turret;
-    [Header("Referència a la BaseHealth")]
+    [Header("Referencia a la BaseHealth")]
     [SerializeField] private BaseHealth baseHealth;
 
     private int remainingEnemies = 0;
+    private Color defaultStatusColor = Color.white;
+
+    private void Awake()
+    {
+        if (statusText != null)
+        {
+            defaultStatusColor = statusText.color;
+        }
+    }
 
     private void OnEnable()
     {
@@ -63,15 +72,57 @@ public class TurretUIManager : MonoBehaviour
         remainingEnemies = count;
         if (enemiesText != null)
         {
-            enemiesText.text = $"ENEMIES: {remainingEnemies}";
+            if (WaveSpawner.Instance != null && WaveSpawner.Instance.CurrentWave > 0)
+            {
+                enemiesText.text = $"WAVE {WaveSpawner.Instance.CurrentWave}/{WaveSpawner.Instance.TotalWaves} | ENEMIES: {remainingEnemies}";
+            }
+            else
+            {
+                enemiesText.text = $"ENEMIES: {remainingEnemies}";
+            }
         }
     }
 
-    public void SetStatusText(string text)
+    public void SetStatusText(string text, Color? color = null)
     {
         if (statusText != null)
         {
             statusText.text = text;
+            statusText.color = color ?? defaultStatusColor;
+        }
+    }
+
+    public void ShowVictory()
+    {
+        if (statusText != null)
+        {
+            statusText.text = "VICTORY!\nBASE DEFENDED";
+            statusText.color = new Color(0.2f, 1f, 0.4f, 1f);
+        }
+        if (enemiesText != null)
+        {
+            enemiesText.text = "ALL CLEARED";
+        }
+        if (outline != null)
+        {
+            outline.SetActive(true);
+        }
+    }
+
+    public void ShowGameOver()
+    {
+        if (statusText != null)
+        {
+            statusText.text = "GAME OVER\nBASE DESTROYED";
+            statusText.color = new Color(1f, 0.2f, 0.2f, 1f);
+        }
+        if (enemiesText != null)
+        {
+            enemiesText.text = "DEFEAT";
+        }
+        if (outline != null)
+        {
+            outline.SetActive(true);
         }
     }
 

@@ -5,7 +5,7 @@ using UnityEngine.AI;
 public class EnemyController : MonoBehaviour
 {
     public float destroyDelay = 4f;
-    public float dmg = 5;
+    public float dmg = 10f;
 
     private NavMeshAgent agent;
     private Animator anim;
@@ -15,14 +15,12 @@ public class EnemyController : MonoBehaviour
     void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        // GetComponentInChildren troba l'Animator tant si està a l'arrel com en un fill
         anim = GetComponentInChildren<Animator>();
     }
 
     void Start()
     {
-        // Si ja tenim objectiu assignat des del Spawner, iniciem la ruta aquí
-        if (currentTarget != null && !isDead && agent.isOnNavMesh)
+        if (currentTarget != null && !isDead && agent != null && agent.isOnNavMesh)
         {
             agent.SetDestination(currentTarget.position);
         }
@@ -32,9 +30,8 @@ public class EnemyController : MonoBehaviour
     {
         currentTarget = target;
 
-        if (isDead || target == null) return;
+        if (isDead || target == null || agent == null) return;
 
-        // Si el punt de spawn ha quedat uns centímetres fora del NavMesh, Warp l'enganxa al punt blau més proper
         if (!agent.isOnNavMesh)
         {
             if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 15f, NavMesh.AllAreas))
@@ -54,11 +51,16 @@ public class EnemyController : MonoBehaviour
         if (isDead) return;
         isDead = true;
 
-        if (agent.isOnNavMesh)
+        if (WaveSpawner.Instance != null)
+        {
+            WaveSpawner.Instance.OnEnemyDestroyed(gameObject);
+        }
+
+        if (agent != null && agent.isOnNavMesh)
         {
             agent.isStopped = true;
         }
-        agent.enabled = false;
+        if (agent != null) agent.enabled = false;
 
         if (TryGetComponent<Collider>(out Collider col))
         {
@@ -78,17 +80,25 @@ public class EnemyController : MonoBehaviour
     {
         if (isDead) return;
 
-        // 1. Si toca una bala de la torreta -> fa l'animació de mort i desapareix al cap d'uns segons
         if (other.CompareTag("Bullet"))
         {
             TakeHit();
         }
-        // 2. Si arriba i toca la caseta -> es destrueix a l'instant sense animació
         else if (other.CompareTag("Base"))
         {
-            BaseHealth.Instance.DoDmg(5);
+            if (BaseHealth.Instance != null)
+            {
+                BaseHealth.Instance.DoDmg(10);
+            }
+
             isDead = true;
-            Destroy(gameObject); // Desapareix immediatament al mateix frame
+
+            if (WaveSpawner.Instance != null)
+            {
+                WaveSpawner.Instance.OnEnemyDestroyed(gameObject);
+            }
+
+            Destroy(gameObject);
         }
     }
 }

@@ -82,23 +82,23 @@ public class AudioManager : MonoBehaviour
     private void LoadClipsIfNeeded()
     {
         if (backgroundMusic == null)
-            backgroundMusic = Resources.Load<AudioClip>("FX/background");
+            backgroundMusic = Resources.Load<AudioClip>("SFX/background");
         if (buttonPressedSound == null)
-            buttonPressedSound = Resources.Load<AudioClip>("FX/button_pressed");
+            buttonPressedSound = Resources.Load<AudioClip>("SFX/button_pressed");
         if (turretShotSound == null)
-            turretShotSound = Resources.Load<AudioClip>("FX/turret_shot");
+            turretShotSound = Resources.Load<AudioClip>("SFX/turret_shot");
         if (startingWaveSound == null)
-            startingWaveSound = Resources.Load<AudioClip>("FX/starting_wave");
+            startingWaveSound = Resources.Load<AudioClip>("SFX/starting_wave");
 
 #if UNITY_EDITOR
         if (backgroundMusic == null)
-            backgroundMusic = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/background.wav");
+            backgroundMusic = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/background.wav");
         if (buttonPressedSound == null)
-            buttonPressedSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/button_pressed.wav");
+            buttonPressedSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/button_pressed.wav");
         if (turretShotSound == null)
-            turretShotSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/turret_shot.wav");
+            turretShotSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/turret_shot.wav");
         if (startingWaveSound == null)
-            startingWaveSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/FX/starting_wave.wav");
+            startingWaveSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/starting_wave.wav");
 #endif
     }
 
