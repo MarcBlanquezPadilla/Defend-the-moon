@@ -23,7 +23,7 @@ public class WaveSpawner : MonoBehaviour
     public int initialEnemyCount = 4;
     public int extraEnemiesPerWave = 2;
     public float timeBetweenSpawns = 0.8f;
-    [SerializeField] public int totalWavesToWin = 3;
+    [SerializeField] public int totalWavesToWin = 4;
 
     private int currentWave = 0;
     private List<GameObject> activeEnemies = new List<GameObject>();
