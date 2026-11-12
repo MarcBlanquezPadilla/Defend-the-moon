@@ -1,41 +1,41 @@
 # Space Defense Station (Meta XR)
 
-Joc de defensa en Realitat Virtual i Mixta desenvolupat amb el Meta XR SDK per a Meta Quest.
+A Virtual and Mixed Reality defense game built with the Meta XR SDK for Meta Quest.
 
-L'objectiu és defensar una estació orbital equipada amb 4 torretes situades als quatre punts cardinals. Els enemics ataquen des de diferents direccions, obligant-te a moure't per la instal·lació, gestionar l'escalfament de les armes i protegir la salut de la base durant 4 onades consecutives.
-
----
-
-## Com es juga
-
-- **Mou-te per la nau**: Fes servir el teletransport per moure't ràpidament d'una torreta a una altra segons per on ataquin els robots.
-- **Controla les torretes**: Agafa el joystick de cada taula amb la mà virtual per orientar el canó i prem el gallet per obrir foc.
-- **Controla la calor**: Si dispares massa seguit, el canó es bloquejarà per sobreescalfament i hauràs d'esperar uns segons que es refredi.
-- **Inicia les onades**: Prem el botó físic 3D de la taula de control per arrencar cada ronda.
-- **Victòria o Derrota**: Si elimines els atacants de les 4 onades, salves la base i guanyes. Si els robots arriben a la instal·lació i et deixen sense vida, la partida s'acaba. Pots reiniciar pitjant el botó de qualsevol taula.
+Your objective is to defend an orbital station equipped with 4 turrets facing the cardinal directions (North, South, East, and West). Enemies attack in waves from different sectors, requiring you to move across the facility, manage weapon heat, and protect the base's health across 4 consecutive rounds.
 
 ---
 
-## Building Blocks de Meta XR integrats
+## How to Play
 
-- **Passthrough (Realitat Mixta)**: Integra l'estació espacial amb el teu entorn real.
-- **Locomotion (Teleportation)**: Desplaçament suau i còmode amb raig per evitar qualsevol sensació de mareig.
-- **Poke Interaction**: Botons 3D a les taules que pots prémer directament amb el dit.
-- **Grab Interaction**: Agafada natural per controlar la palanca de punteria de la torreta.
-- **Haptics**: Vibració tàctil als comandaments Touch en disparar per notar el retrocés de cada tret.
-- **Text-to-Speech (TTS Agent)**: Un narrador per veu que t'alerta en temps real quan comença un atac o quan la torreta s'està escalfant massa.
-
----
-
-## So i Interfície
-
-- **Àudio dinàmic**: Música de fons, trets espacialitzats a la posició de cada canó, alarma d'onades, teletransport i passes procedurals que sonen al teu ritme quan camines.
-- **Pantalles hologràfiques**: Cada torreta té la seva pantalla amb la ronda actual, els enemics vius, la temperatura de l'arma i la vida de la base. Durant el combat el vidre es manté net per no tapar-te la visió dels enemics.
+- **Move Around the Station**: Use teleportation to quickly reposition yourself between turrets depending on where the enemy bots are approaching from.
+- **Operate the Turrets**: Grab each console's joystick with your virtual hand to aim the cannons, and squeeze the trigger to open fire.
+- **Manage Weapon Heat**: Firing continuously causes the turret to overheat. If it maxes out, weapons will lock up until they cool down below the safety threshold.
+- **Trigger the Waves**: Push the physical 3D button on each desk console to launch the next attack wave.
+- **Win or Lose**: Eliminate all incoming hostiles across 4 waves to secure the facility and win. If enemies reach the central station and deplete your base health, you lose. You can restart the game at any time by pressing any desk button.
 
 ---
 
-## Requisits
+## Integrated Meta XR Building Blocks
 
-- Unity 2022.3 LTS o superior.
-- Meta Quest 2, 3 o Pro (Standalone Android o Quest Link).
-- Meta XR Core SDK i Meta XR Interaction SDK (OpenXR).
+- **Passthrough (Mixed Reality)**: Blends the virtual orbital outpost directly into your physical room environment.
+- **Locomotion (Teleportation)**: Fast and comfortable ray-based teleportation designed to prevent motion sickness.
+- **Poke Interaction**: Physics-driven 3D desk buttons that depress with realistic finger touch.
+- **Grab Interaction**: Natural hand-tracking and controller grip physics to hold and rotate the turret joysticks.
+- **Haptics**: Crisp tactile vibration feedback on Meta Quest Touch controllers with every cannon blast.
+- **Text-to-Speech (TTS Agent)**: An AI voice narrator that broadcasts real-time tactical alerts for incoming waves and critical weapon overheating.
+
+---
+
+## Audio and Interface
+
+- **Dynamic Sound Design**: Looping ambient score, 3D spatialized cannon fire at each turret, wave klaxons, teleport cues, and procedural footsteps that match your real-world walking pace.
+- **Holographic Displays**: Each station features a real-time monitor showing the active wave, enemy count, barrel temperature, and shared base health. The screen glass clears completely during active combat so you always have an unobstructed view of the battlefield.
+
+---
+
+## Requirements
+
+- Unity 2022.3 LTS or higher.
+- Meta Quest 2, 3, or Pro (Standalone Android or Quest Link).
+- Meta XR Core SDK and Meta XR Interaction SDK (OpenXR).
