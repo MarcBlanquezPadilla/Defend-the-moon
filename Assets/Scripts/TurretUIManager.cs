@@ -4,13 +4,9 @@ using TMPro;
 
 public class TurretUIManager : MonoBehaviour
 {
-    [Header("Panells del Menú")]
-    [SerializeField] private GameObject pauseMenuPanel;
-    [SerializeField] private GameObject creditsPanel;
-
-    [Header("Elements de Stats UI (Pantalla Central)")]
-    [SerializeField] private TextMeshProUGUI ammoText;
+    [Header("Elements de Stats UI")]
     [SerializeField] private TextMeshProUGUI enemiesText;
+    [SerializeField] private TextMeshProUGUI statusText; // Text d'estat / propera torreta
     [SerializeField] private Image overheatBar;
 
     [Header("Colors de la Barra d'Escalfament")]
@@ -22,27 +18,18 @@ public class TurretUIManager : MonoBehaviour
     [SerializeField] private GunController turret;
 
     [Header("Paràmetres de Torreta")]
-    public int maxAmmo = 150;
     public float maxHeat = 100f;
     [SerializeField] private float heatPerShot = 6f;
     [SerializeField] private float coolingRate = 18f;
 
-    private int currentAmmo;
     private float currentHeat = 0f;
     private int remainingEnemies = 0;
     private bool isOverheated = false;
-    private bool isPaused = false;
 
     private void Start()
     {
-        Time.timeScale = 1f;
-        currentAmmo = maxAmmo;
         currentHeat = 0f;
-
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
-        if (creditsPanel != null) creditsPanel.SetActive(false);
-
-        UpdateUI();
+        UpdateHeatUI();
     }
 
     private void Update()
@@ -59,18 +46,12 @@ public class TurretUIManager : MonoBehaviour
 
             UpdateHeatUI();
         }
-
-        if (Input.GetKeyDown(KeyCode.P) || OVRInput.GetDown(OVRInput.Button.Start))
-        {
-            TogglePause();
-        }
     }
 
     public void OnShotFired()
     {
-        if (currentAmmo <= 0 || isOverheated || isPaused) return;
+        if (isOverheated) return;
 
-        currentAmmo--;
         currentHeat += heatPerShot;
 
         if (currentHeat >= maxHeat)
@@ -85,97 +66,27 @@ public class TurretUIManager : MonoBehaviour
             }
         }
 
-        UpdateUI();
+        UpdateHeatUI();
     }
 
     public void SetEnemyCount(int count)
     {
         remainingEnemies = count;
-        UpdateEnemiesUI();
-    }
-
-    public void OnEnemyKilled()
-    {
-        if (remainingEnemies > 0)
+        if (enemiesText != null)
         {
-            remainingEnemies--;
-            UpdateEnemiesUI();
+            enemiesText.text = $"ENEMIES: {remainingEnemies}";
         }
     }
 
-    public void StartWave()
+    public void SetStatusText(string text)
     {
-        Debug.Log("BOTÓ FÍSIC PREMUT: Iniciant onades d'enemics!");
-
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
-        if (creditsPanel != null) creditsPanel.SetActive(false);
-
-        if (WaveSpawner.Instance != null)
+        if (statusText != null)
         {
-            WaveSpawner.Instance.StartSpawner();
+            statusText.text = text;
         }
     }
 
-    public void TogglePause()
-    {
-        isPaused = !isPaused;
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(isPaused);
-        if (creditsPanel != null) creditsPanel.SetActive(false);
-        Time.timeScale = isPaused ? 0f : 1f;
-    }
-
-    public void ResetGame()
-    {
-        Time.timeScale = 1f;
-        isPaused = false;
-        currentAmmo = maxAmmo;
-        currentHeat = 0f;
-        isOverheated = false;
-
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
-        if (creditsPanel != null) creditsPanel.SetActive(false);
-
-        UpdateUI();
-    }
-
-    public void OpenCredits()
-    {
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
-        if (creditsPanel != null) creditsPanel.SetActive(true);
-    }
-
-    public void CloseCredits()
-    {
-        if (creditsPanel != null) creditsPanel.SetActive(false);
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
-    }
-
-    public void ExitGame()
-    {
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-#else
-        Application.Quit();
-#endif
-    }
-
-    public bool CanShoot() => currentAmmo > 0 && !isOverheated && !isPaused;
-
-    private void UpdateUI()
-    {
-        UpdateAmmoUI();
-        UpdateHeatUI();
-        UpdateEnemiesUI();
-    }
-
-    private void UpdateAmmoUI()
-    {
-        if (ammoText != null)
-        {
-            ammoText.text = $"BALES: {currentAmmo}/{maxAmmo}";
-            ammoText.color = currentAmmo == 0 ? overheatColor : Color.white;
-        }
-    }
+    public bool CanShoot() => !isOverheated;
 
     private void UpdateHeatUI()
     {
@@ -197,10 +108,5 @@ public class TurretUIManager : MonoBehaviour
                 overheatBar.color = normalColor;
             }
         }
-    }
-
-    private void UpdateEnemiesUI()
-    {
-        if (enemiesText != null) enemiesText.text = $"ENEMICS: {remainingEnemies}";
     }
 }

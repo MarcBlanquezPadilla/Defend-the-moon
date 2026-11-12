@@ -10,24 +10,22 @@ public class WaveSpawner : MonoBehaviour
     [Header("Referències")]
     public GameObject enemyPrefab;
     public Transform targetPoint;
-    [Tooltip("Arrossega aquí els 4 objectes amb BoxCollider")]
+
+    [Tooltip("Les 4 zones de spawn correlatives a les 4 torretes (Índex 0, 1, 2, 3)")]
     public BoxCollider[] spawnZones;
 
-    [Header("UI Managers de les Torretes")]
+    [Header("UI Managers de les 4 Torretes")]
     [SerializeField] private TurretUIManager[] turretUIs;
 
     [Header("Configuració d'Onades")]
     public int initialEnemyCount = 5;
     public int extraEnemiesPerWave = 3;
     public float timeBetweenSpawns = 0.8f;
-    public float timeBetweenWaves = 8f;
-
-    [Tooltip("Si és true, tria un dels 4 rectangles a l'atzar. Si és false, va en ordre (1, 2, 3, 4)")]
-    public bool randomSpawnZone = true;
 
     private int currentWave = 0;
     private List<GameObject> activeEnemies = new List<GameObject>();
-    private bool isSpawnerStarted = false;
+    private bool waveInProgress = false;
+    private int nextRequiredTurret = 0;
 
     private void Awake()
     {
@@ -35,64 +33,84 @@ public class WaveSpawner : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    public void StartSpawner()
+    private void Start()
     {
-        if (isSpawnerStarted) return;
-        isSpawnerStarted = true;
-        StartCoroutine(WaveLoop());
+        // Tria la primera torreta a l'atzar en començar i avisa a les pantalles
+        nextRequiredTurret = Random.Range(0, spawnZones.Length);
+        UpdateAllUIsStatus($"GO TO TURRET {nextRequiredTurret + 1}");
     }
 
-    private IEnumerator WaveLoop()
+    public void TryStartWaveFromTurret(int turretIndex)
     {
-        while (true)
+        if (waveInProgress) return;
+
+        // Només permet iniciar si el jugador prem el botó de la torreta indicada
+        if (turretIndex != nextRequiredTurret)
         {
-            currentWave++;
-            int enemiesToSpawn = initialEnemyCount + ((currentWave - 1) * extraEnemiesPerWave);
-
-            if (Narrator.Instance != null)
-            {
-                Narrator.Instance.Say("wave_start");
-            }
-
-            int zoneIndex = randomSpawnZone
-                ? Random.Range(0, spawnZones.Length)
-                : (currentWave - 1) % spawnZones.Length;
-
-            BoxCollider activeZone = spawnZones[zoneIndex];
-            Debug.Log($"Iniciant Onada {currentWave}: {enemiesToSpawn} robots a {activeZone.name}");
-
-            for (int i = 0; i < enemiesToSpawn; i++)
-            {
-                SpawnEnemyInZone(activeZone);
-                UpdateAllUIs();
-                yield return new WaitForSeconds(timeBetweenSpawns);
-            }
-
-            yield return new WaitUntil(() => AreAllEnemiesDestroyed());
-
-            Debug.Log($"Onada {currentWave} superada! Propera onada en {timeBetweenWaves} segons...");
-
-            yield return new WaitForSeconds(timeBetweenWaves);
+            return;
         }
+
+        StartCoroutine(ExecuteWave(turretIndex));
+    }
+
+    private IEnumerator ExecuteWave(int turretIndex)
+    {
+        waveInProgress = true;
+        currentWave++;
+
+        // Amaga el text de totes les pantalles un cop comença l'onada
+        UpdateAllUIsStatus("");
+
+        int enemiesToSpawn = initialEnemyCount + ((currentWave - 1) * extraEnemiesPerWave);
+        BoxCollider activeZone = spawnZones[turretIndex];
+
+        if (Narrator.Instance != null)
+        {
+            Narrator.Instance.Say("wave_start");
+        }
+
+        // Fa sortir els enemics per la zona corresponent a aquesta torreta
+        for (int i = 0; i < enemiesToSpawn; i++)
+        {
+            SpawnEnemyInZone(activeZone);
+            UpdateEnemiesCountOnUIs();
+            yield return new WaitForSeconds(timeBetweenSpawns);
+        }
+
+        // Espera fins que s'hagin eliminat tots els enemics
+        yield return new WaitUntil(() => AreAllEnemiesDestroyed());
+
+        // Tria la següent torreta (forçant que sigui diferent de l'actual)
+        int newTurret = nextRequiredTurret;
+        while (newTurret == nextRequiredTurret && spawnZones.Length > 1)
+        {
+            newTurret = Random.Range(0, spawnZones.Length);
+        }
+        nextRequiredTurret = newTurret;
+
+        waveInProgress = false;
+
+        // Torna a mostrar el text indicant la nova torreta
+        UpdateAllUIsStatus($"GO TO TURRET {nextRequiredTurret + 1}");
     }
 
     private bool AreAllEnemiesDestroyed()
     {
         activeEnemies.RemoveAll(enemy => enemy == null);
-        UpdateAllUIs();
+        UpdateEnemiesCountOnUIs();
         return activeEnemies.Count == 0;
     }
 
-    private void SpawnEnemyInZone(BoxCollider zone)
+    private void SpawnEnemyInZone(BoxCollider box)
     {
-        Vector3 randomPoint = GetRandomPointInBox(zone);
+        Vector3 randomPoint = GetRandomPointInBox(box);
 
         if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, 20f, NavMesh.AllAreas))
         {
             randomPoint = hit.position;
         }
 
-        GameObject newEnemy = Instantiate(enemyPrefab, randomPoint, zone.transform.rotation);
+        GameObject newEnemy = Instantiate(enemyPrefab, randomPoint, box.transform.rotation);
         activeEnemies.Add(newEnemy);
 
         if (newEnemy.TryGetComponent<EnemyController>(out EnemyController controller))
@@ -107,10 +125,10 @@ public class WaveSpawner : MonoBehaviour
         {
             activeEnemies.Remove(enemy);
         }
-        UpdateAllUIs();
+        UpdateEnemiesCountOnUIs();
     }
 
-    private void UpdateAllUIs()
+    private void UpdateEnemiesCountOnUIs()
     {
         activeEnemies.RemoveAll(enemy => enemy == null);
         int count = activeEnemies.Count;
@@ -118,10 +136,16 @@ public class WaveSpawner : MonoBehaviour
         if (turretUIs == null) return;
         foreach (var ui in turretUIs)
         {
-            if (ui != null)
-            {
-                ui.SetEnemyCount(count);
-            }
+            if (ui != null) ui.SetEnemyCount(count);
+        }
+    }
+
+    private void UpdateAllUIsStatus(string message)
+    {
+        if (turretUIs == null) return;
+        foreach (var ui in turretUIs)
+        {
+            if (ui != null) ui.SetStatusText(message);
         }
     }
 

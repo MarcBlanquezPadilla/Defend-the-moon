@@ -2,58 +2,46 @@ using UnityEngine;
 
 public class PhysicalStartButton : MonoBehaviour
 {
-    [Header("Referència UI")]
-    [SerializeField] private TurretUIManager uiManager;
-
-    [Header("Visuals del Botó")]
-    [SerializeField] private Transform buttonCap;
-    [SerializeField] private float pressDistance = 0.015f; // Baixa 1.5 cm
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip pressSound;
 
     private bool isPressed = false;
-    private Vector3 initialLocalPos;
 
-    private void Start()
+    private void OnTriggerEnter(Collider other)
     {
-        if (buttonCap != null)
+        if (isPressed) return;
+
+        if (other.CompareTag("Player") || other.CompareTag("GameController") ||
+            other.name.Contains("Hand") || other.name.Contains("Poke") || other.name.Contains("Controller"))
         {
-            initialLocalPos = buttonCap.localPosition;
+            Press();
         }
     }
 
-    // Aquest mètode el cridarem quan el Poke del controlador premi el botó
+    // Per connectar directament a l'esdeveniment When Select () de Meta XR
     public void OnPokeSelect()
+    {
+        Press();
+    }
+
+    public void Press()
     {
         if (isPressed) return;
         isPressed = true;
 
-        // Baixem la peça del botó visualment
-        if (buttonCap != null)
-        {
-            buttonCap.localPosition = initialLocalPos - new Vector3(0, pressDistance, 0);
-        }
-
-        // So de clic (opcional)
         if (audioSource != null && pressSound != null)
         {
             audioSource.PlayOneShot(pressSound);
         }
 
-        // Tanquem menú i arranquem el WaveSpawner
-        if (uiManager != null)
+        if (WaveSpawner.Instance != null)
         {
-            uiManager.StartWave();
+            WaveSpawner.Instance.StartSpawner();
         }
     }
 
-    // Per si vols reiniciar el botó entre rondes
     public void ResetButton()
     {
         isPressed = false;
-        if (buttonCap != null)
-        {
-            buttonCap.localPosition = initialLocalPos;
-        }
     }
 }

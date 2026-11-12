@@ -6,6 +6,13 @@ public class BotonHundible : MonoBehaviour
     [SerializeField] float profundidad = 0.01f;
     [SerializeField] float velocidad = 20f;
 
+    [Header("Identificador de Torreta (0, 1, 2 o 3)")]
+    [SerializeField] private int turretIndex = 0;
+
+    [Header("Àudio (Opcional)")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip pressSound;
+
     Vector3 posInicial;
     Vector3 objetivo;
 
@@ -21,6 +28,24 @@ public class BotonHundible : MonoBehaviour
         visual.localPosition = Vector3.Lerp(visual.localPosition, objetivo, Time.deltaTime * velocidad);
     }
 
-    public void Pulsar() { objetivo = posInicial + Vector3.down * profundidad; }
-    public void Soltar() { objetivo = posInicial; }
+    public void Pulsar()
+    {
+        objetivo = posInicial + Vector3.down * profundidad;
+
+        if (audioSource != null && pressSound != null)
+        {
+            audioSource.PlayOneShot(pressSound);
+        }
+
+        // Intenta iniciar l'onada des d'aquesta torreta específica
+        if (WaveSpawner.Instance != null)
+        {
+            WaveSpawner.Instance.TryStartWaveFromTurret(turretIndex);
+        }
+    }
+
+    public void Soltar()
+    {
+        objetivo = posInicial;
+    }
 }
