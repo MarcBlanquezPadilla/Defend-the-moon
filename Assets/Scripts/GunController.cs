@@ -91,7 +91,7 @@ public class GunController : MonoBehaviour
         }
 
         currentCanonIndex = (currentCanonIndex + 1) % canons.Length;
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayTurretShot(transform.position);
+        if (AudioManager.Instance != null) AudioManager.Instance.Play("shot");
     }
 
     private void AddHeat(float amount)

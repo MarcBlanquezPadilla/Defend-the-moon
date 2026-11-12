@@ -9,10 +9,6 @@ public class BotonHundible : MonoBehaviour
     [Header("Identificador de Torreta (0, 1, 2 o 3)")]
     [SerializeField] private int turretIndex = 0;
 
-    [Header("Àudio (Opcional)")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip pressSound;
-
     Vector3 posInicial;
     Vector3 objetivo;
 
@@ -32,13 +28,9 @@ public class BotonHundible : MonoBehaviour
     {
         objetivo = posInicial + Vector3.down * profundidad;
 
-        if (audioSource != null && pressSound != null)
+         if (AudioManager.Instance != null)
         {
-            audioSource.PlayOneShot(pressSound);
-        }
-        else if (AudioManager.Instance != null)
-        {
-            AudioManager.Instance.PlayButtonPressed(transform.position);
+            AudioManager.Instance.Play("button");
         }
 
         if (WaveSpawner.Instance != null)

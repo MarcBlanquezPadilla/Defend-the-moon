@@ -23,19 +23,12 @@ public class WaveSpawner : MonoBehaviour
     public int initialEnemyCount = 4;
     public int extraEnemiesPerWave = 2;
     public float timeBetweenSpawns = 0.8f;
-    [SerializeField] public int totalWavesToWin = 4;
+    public float startDelay = 1f;
 
     private int currentWave = 0;
     private List<GameObject> activeEnemies = new List<GameObject>();
     private bool waveInProgress = false;
     private int nextRequiredTurret = 0;
-    private bool isGameOver = false;
-    private bool isVictory = false;
-
-    public bool IsGameOver => isGameOver;
-    public bool IsVictory => isVictory;
-    public int CurrentWave => currentWave;
-    public int TotalWaves => totalWavesToWin;
 
     private void Awake()
     {
@@ -54,33 +47,10 @@ public class WaveSpawner : MonoBehaviour
     {
         nextRequiredTurret = (spawnZones != null && spawnZones.Length > 0) ? Random.Range(0, spawnZones.Length) : 0;
         UpdateAllUIsStatus(nextRequiredTurret + 1);
+        if (!AudioManager.Instance.IsPlaying("music")) AudioManager.Instance.Play("music");
+        Narrator.Instance.Say("startText");
     }
 
-    private void Update()
-    {
-        if (isGameOver)
-        {
-            if (Input.GetKeyDown(KeyCode.R))
-            {
-                RestartGame();
-            }
-        }
-
-#if UNITY_EDITOR
-        if (Input.GetKeyDown(KeyCode.Alpha1)) TeleportToTurret(0);
-        if (Input.GetKeyDown(KeyCode.Alpha2)) TeleportToTurret(1);
-        if (Input.GetKeyDown(KeyCode.Alpha3)) TeleportToTurret(2);
-        if (Input.GetKeyDown(KeyCode.Alpha4)) TeleportToTurret(3);
-        if (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.Return))
-        {
-            TryStartWaveFromTurret(nextRequiredTurret);
-        }
-        if (Input.GetKeyDown(KeyCode.T))
-        {
-            SpawnTestRobotInFrontOfPlayer();
-        }
-#endif
-    }
 
     public void StartSpawner()
     {
@@ -89,12 +59,6 @@ public class WaveSpawner : MonoBehaviour
 
     public void TryStartWaveFromTurret(int turretIndex)
     {
-        if (isGameOver)
-        {
-            RestartGame();
-            return;
-        }
-
         if (waveInProgress) return;
 
         if (turretIndex != nextRequiredTurret)
@@ -109,10 +73,17 @@ public class WaveSpawner : MonoBehaviour
     {
         waveInProgress = true;
         currentWave++;
+        
+
+        yield return new WaitForSeconds(startDelay);
 
         UpdateAllUIsStatus(0);
 
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayStartingWave();
+        if (AudioManager.Instance != null) AudioManager.Instance.Play("alarm");
+
+        yield return new WaitUntil(() => !AudioManager.Instance.IsPlaying("alarm"));
+
+        Narrator.Instance.Say("startRound");
 
         int enemiesToSpawn = initialEnemyCount + ((currentWave - 1) * extraEnemiesPerWave);
         BoxCollider activeZone = (spawnZones != null && turretIndex < spawnZones.Length) ? spawnZones[turretIndex] : null;
@@ -126,22 +97,15 @@ public class WaveSpawner : MonoBehaviour
         {
             for (int i = 0; i < enemiesToSpawn; i++)
             {
-                if (isGameOver) yield break;
                 SpawnEnemyInZone(activeZone);
                 UpdateEnemiesCountOnUIs();
                 yield return new WaitForSeconds(timeBetweenSpawns);
             }
         }
 
-        yield return new WaitUntil(() => AreAllEnemiesDestroyed() || isGameOver);
+        yield return new WaitUntil(() => AreAllEnemiesDestroyed());
 
-        if (isGameOver) yield break;
-
-        if (currentWave >= totalWavesToWin)
-        {
-            TriggerVictory();
-            yield break;
-        }
+        Narrator.Instance.Say("endRound");
 
         int newTurret = nextRequiredTurret;
         while (newTurret == nextRequiredTurret && spawnZones != null && spawnZones.Length > 1)
@@ -152,68 +116,6 @@ public class WaveSpawner : MonoBehaviour
 
         waveInProgress = false;
         UpdateAllUIsStatus(nextRequiredTurret + 1);
-    }
-
-    public void TriggerVictory()
-    {
-        isGameOver = true;
-        isVictory = true;
-        waveInProgress = false;
-
-        StopAllCoroutines();
-        if (AudioManager.Instance != null) AudioManager.Instance.StopMusic();
-
-        if (turretUIs != null)
-        {
-            foreach (var ui in turretUIs)
-            {
-                if (ui != null) ui.ShowVictory();
-            }
-        }
-
-        if (Narrator.Instance != null)
-        {
-            Narrator.Instance.Say("victory");
-        }
-    }
-
-    public void TriggerDefeat()
-    {
-        if (isGameOver) return;
-
-        isGameOver = true;
-        isVictory = false;
-        waveInProgress = false;
-
-        StopAllCoroutines();
-        if (AudioManager.Instance != null) AudioManager.Instance.StopMusic();
-
-        foreach (var enemy in activeEnemies)
-        {
-            if (enemy != null && enemy.TryGetComponent<EnemyController>(out var ctrl))
-            {
-                ctrl.TakeHit();
-            }
-        }
-        activeEnemies.Clear();
-
-        if (turretUIs != null)
-        {
-            foreach (var ui in turretUIs)
-            {
-                if (ui != null) ui.ShowGameOver();
-            }
-        }
-
-        if (Narrator.Instance != null)
-        {
-            Narrator.Instance.Say("defeat");
-        }
-    }
-
-    public void RestartGame()
-    {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private bool AreAllEnemiesDestroyed()
@@ -266,7 +168,6 @@ public class WaveSpawner : MonoBehaviour
 
     private void UpdateAllUIsStatus(int screenNum)
     {
-        if (isGameOver) return;
         if (turretUIs == null) return;
         foreach (var ui in turretUIs)
         {
@@ -309,87 +210,5 @@ public class WaveSpawner : MonoBehaviour
             }
         }
         return best != null ? best : transform;
-    }
-
-    private void TeleportToTurret(int turretIndex)
-    {
-        GameObject player = GameObject.Find("PlayerRoot");
-        if (player == null) player = GameObject.Find("OVRCameraRig");
-        if (player == null) return;
-
-        Vector3[] deskPos = new Vector3[]
-        {
-            new Vector3(6.5f, 0f, 0f),
-            new Vector3(-6.5f, 0f, 0f),
-            new Vector3(0f, 0f, -6.5f),
-            new Vector3(0f, 0f, 6.5f)
-        };
-
-        float[] yawAngles = new float[] { 90f, 270f, 180f, 0f };
-
-        if (turretIndex >= 0 && turretIndex < deskPos.Length)
-        {
-            player.transform.position = deskPos[turretIndex];
-            player.transform.rotation = Quaternion.Euler(0f, yawAngles[turretIndex], 0f);
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayTeleport(player.transform.position);
-        }
-    }
-
-    private void SpawnTestRobotInFrontOfPlayer()
-    {
-        if (enemyPrefab == null) return;
-
-        Camera cam = Camera.main;
-        Vector3 origin = cam != null ? cam.transform.position : transform.position;
-        Vector3 fwd = cam != null ? cam.transform.forward : transform.forward;
-        fwd.y = 0f;
-        fwd.Normalize();
-
-        Vector3 spawnPos = origin + fwd * 12f;
-        if (NavMesh.SamplePosition(spawnPos, out NavMeshHit hit, 10f, NavMesh.AllAreas))
-        {
-            spawnPos = hit.position;
-        }
-
-        GameObject robot = Instantiate(enemyPrefab, spawnPos, Quaternion.LookRotation(-fwd));
-        activeEnemies.Add(robot);
-
-        if (robot.TryGetComponent<EnemyController>(out EnemyController ctrl))
-        {
-            ctrl.SetTarget(GetNearestTarget(spawnPos));
-        }
-
-        UpdateEnemiesCountOnUIs();
-    }
-
-    private void OnGUI()
-    {
-        if (isGameOver)
-        {
-            GUIStyle bannerStyle = new GUIStyle(GUI.skin.box);
-            bannerStyle.fontSize = 24;
-            bannerStyle.fontStyle = FontStyle.Bold;
-            bannerStyle.alignment = TextAnchor.MiddleCenter;
-
-            if (isVictory)
-            {
-                bannerStyle.normal.textColor = Color.green;
-                GUI.Box(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 75, 500, 150), 
-                    "\nVICTORIA! BASE DEFESADA\n\nPrem 'R' o el boto per tornar a jugar", bannerStyle);
-            }
-            else
-            {
-                bannerStyle.normal.textColor = Color.red;
-                GUI.Box(new Rect(Screen.width / 2 - 250, Screen.height / 2 - 75, 500, 150), 
-                    "\nGAME OVER! BASE DESTRUIDA\n\nPrem 'R' o el boto per reintentar", bannerStyle);
-            }
-            return;
-        }
-
-        GUI.color = Color.yellow;
-        string info = $"Onada: {currentWave}/{totalWavesToWin} | Torreta: {nextRequiredTurret + 1}";
-        if (waveInProgress) info += " (EN CURS)";
-        GUI.Label(new Rect(10, 10, 350, 25), info);
-        GUI.Label(new Rect(10, 30, 400, 25), "Tecles: [1-4] TP Torreta | [E] Boto | [T] Robot Prova | [R] Reset");
     }
 }

@@ -91,10 +91,12 @@ public class SceneChanger : MonoBehaviour
     }
 
 
-    public void LoadScene(string sceneName) => StartCoroutine(LoadRoutine(sceneName));
+    public void LoadScene(string sceneName, float time = 0f) => StartCoroutine(LoadRoutine(sceneName, time));
 
-    IEnumerator LoadRoutine(string sceneName)
+    IEnumerator LoadRoutine(string sceneName, float time = 0f)
     {
+        yield return new WaitForSeconds(time);
+
         var op = SceneManager.LoadSceneAsync(sceneName);
         op.allowSceneActivation = false;
 

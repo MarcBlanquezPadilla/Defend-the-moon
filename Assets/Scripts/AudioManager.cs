@@ -1,191 +1,142 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Audio;
 
 public class AudioManager : MonoBehaviour
 {
-    private static AudioManager _instance;
-    public static AudioManager Instance
+    public static AudioManager Instance { get; private set; }
+
+    [System.Serializable]
+    public class Sound
     {
-        get
-        {
-            if (_instance == null)
-            {
-                _instance = FindObjectOfType<AudioManager>();
-                if (_instance == null)
-                {
-                    GameObject go = new GameObject("AudioManager");
-                    _instance = go.AddComponent<AudioManager>();
-                    DontDestroyOnLoad(go);
-                }
-            }
-            return _instance;
-        }
+        public string key;
+        public AudioClip[] clips;
+        [Range(0f, 1f)] public float volume = 1f;
+        [Range(0f, 0.5f)] public float pitchVariation = 0f;
+        public bool loop;
     }
 
-    [Header("Audio Clips")]
-    [SerializeField] private AudioClip backgroundMusic;
-    [SerializeField] private AudioClip buttonPressedSound;
-    [SerializeField] private AudioClip turretShotSound;
-    [SerializeField] private AudioClip startingWaveSound;
-    [SerializeField] private AudioClip footstepSound;
-    [SerializeField] private AudioClip teleportSound;
+    [Header("Sonidos")]
+    [SerializeField] List<Sound> sounds = new();
 
-    [Header("Volumes")]
-    [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
-    [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.85f;
-    [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.45f;
-    [SerializeField, Range(0f, 1f)] private float teleportVolume = 0.8f;
+    [Header("Pool de AudioSources")]
+    [SerializeField] int poolSize = 16;
+    [SerializeField] bool stealOldestIfFull = true;
+    [SerializeField] AudioMixerGroup outputGroup;
 
-    private AudioSource musicSource;
-    private AudioSource sfxSource2D;
+    [Header("Sonido 3D")]
+    [SerializeField] float minDistance = 1f;
+    [SerializeField] float maxDistance = 30f;
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void AutoInitialize()
+    [Header("Volumen general")]
+    [Range(0f, 1f)] public float masterVolume = 1f;
+
+    AudioSource[] sources;
+    float[] startTimes;
+    string[] playingKeys;
+    readonly Dictionary<string, Sound> byKey = new();
+
+    void Awake()
     {
-        if (_instance == null)
-        {
-            _instance = FindObjectOfType<AudioManager>();
-            if (_instance == null)
-            {
-                GameObject go = new GameObject("AudioManager");
-                _instance = go.AddComponent<AudioManager>();
-                DontDestroyOnLoad(go);
-            }
-        }
-    }
-
-    private void Awake()
-    {
-        if (_instance != null && _instance != this)
+        if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
-
-        _instance = this;
+        Instance = this;
         DontDestroyOnLoad(gameObject);
 
-        LoadClipsIfNeeded();
-
-        musicSource = gameObject.AddComponent<AudioSource>();
-        musicSource.loop = true;
-        musicSource.playOnAwake = false;
-        musicSource.volume = musicVolume;
-        musicSource.spatialBlend = 0f;
-
-        sfxSource2D = gameObject.AddComponent<AudioSource>();
-        sfxSource2D.loop = false;
-        sfxSource2D.playOnAwake = false;
-        sfxSource2D.volume = sfxVolume;
-        sfxSource2D.spatialBlend = 0f;
-
-        PlayMusic();
-    }
-
-    private void LoadClipsIfNeeded()
-    {
-#if UNITY_EDITOR
-        if (backgroundMusic == null)
-            backgroundMusic = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/background.wav");
-        if (buttonPressedSound == null)
-            buttonPressedSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/button_pressed.wav");
-        if (turretShotSound == null)
-            turretShotSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/turret_shot.wav");
-        if (startingWaveSound == null)
-            startingWaveSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/starting_wave.wav");
-        if (footstepSound == null)
-            footstepSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/footsteps.wav");
-        if (teleportSound == null)
-            teleportSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/teleport.wav");
-#endif
-    }
-
-    public void PlayMusic()
-    {
-        if (musicSource == null) return;
-        if (backgroundMusic != null)
+        foreach (var s in sounds)
         {
-            musicSource.clip = backgroundMusic;
-            musicSource.volume = musicVolume;
-            if (!musicSource.isPlaying)
-            {
-                musicSource.Play();
-            }
+            if (string.IsNullOrEmpty(s.key)) continue;
+            if (byKey.ContainsKey(s.key)) Debug.LogWarning($"AudioManager: key repetida '{s.key}'");
+            byKey[s.key] = s;
+        }
+
+        sources = new AudioSource[poolSize];
+        startTimes = new float[poolSize];
+        playingKeys = new string[poolSize];
+
+        for (int i = 0; i < poolSize; i++)
+        {
+            var go = new GameObject($"Source_{i}");
+            go.transform.SetParent(transform);
+
+            var src = go.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.minDistance = minDistance;
+            src.maxDistance = maxDistance;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            if (outputGroup != null) src.outputAudioMixerGroup = outputGroup;
+
+            sources[i] = src;
         }
     }
 
-    public void StopMusic()
-    {
-        if (musicSource != null && musicSource.isPlaying)
-        {
-            musicSource.Stop();
-        }
-    }
 
-    public void PlayButtonPressed(Vector3? position = null)
+    public AudioSource Play(string key, Vector3? position = null, float volumeMultiplier = 1f, float pitch = 1f)
     {
-        if (buttonPressedSound == null) return;
+        if (!byKey.TryGetValue(key, out var sound) || sound.clips == null || sound.clips.Length == 0)
+        {
+            return null;
+        }
+
+        int i = GetFreeIndex();
+        if (i < 0) return null;
+
+        var src = sources[i];
+        src.Stop();
+        src.clip = sound.clips[Random.Range(0, sound.clips.Length)];
+        src.volume = sound.volume * volumeMultiplier * masterVolume;
+        src.pitch = pitch * (1f + Random.Range(-sound.pitchVariation, sound.pitchVariation));
+        src.loop = sound.loop;
 
         if (position.HasValue)
         {
-            AudioSource.PlayClipAtPoint(buttonPressedSound, position.Value, sfxVolume);
+            src.transform.position = position.Value;
+            src.spatialBlend = 1f;
         }
-        else if (sfxSource2D != null)
+        else
         {
-            sfxSource2D.PlayOneShot(buttonPressedSound, sfxVolume);
+            src.spatialBlend = 0f;
         }
+
+        src.Play();
+        startTimes[i] = Time.unscaledTime;
+        playingKeys[i] = key;
+        return src;
     }
 
-    public void PlayStartingWave()
+    int GetFreeIndex()
     {
-        if (startingWaveSound == null) return;
+        for (int i = 0; i < sources.Length; i++)
+            if (!sources[i].isPlaying) return i;
 
-        if (sfxSource2D != null)
-        {
-            sfxSource2D.PlayOneShot(startingWaveSound, sfxVolume);
-        }
+
+        if (!stealOldestIfFull) return -1;
+
+        int oldest = 0;
+        for (int i = 1; i < sources.Length; i++)
+            if (startTimes[i] < startTimes[oldest]) oldest = i;
+        return oldest;
     }
 
-    public void PlayTurretShot(Vector3? position = null)
+    public void Stop(string key)
     {
-        if (turretShotSound == null) return;
-
-        if (position.HasValue)
-        {
-            AudioSource.PlayClipAtPoint(turretShotSound, position.Value, sfxVolume);
-        }
-        else if (sfxSource2D != null)
-        {
-            sfxSource2D.PlayOneShot(turretShotSound, sfxVolume);
-        }
+        for (int i = 0; i < sources.Length; i++)
+            if (playingKeys[i] == key && sources[i].isPlaying)
+                sources[i].Stop();
     }
 
-    public void PlayFootstep(Vector3? position = null)
+    public void StopAll()
     {
-        if (footstepSound == null) return;
-
-        if (position.HasValue)
-        {
-            AudioSource.PlayClipAtPoint(footstepSound, position.Value, footstepVolume);
-        }
-        else if (sfxSource2D != null)
-        {
-            sfxSource2D.pitch = Random.Range(0.92f, 1.08f);
-            sfxSource2D.PlayOneShot(footstepSound, footstepVolume);
-            sfxSource2D.pitch = 1f;
-        }
+        foreach (var s in sources) s.Stop();
     }
 
-    public void PlayTeleport(Vector3? position = null)
+    public bool IsPlaying(string key)
     {
-        if (teleportSound == null) return;
-
-        if (position.HasValue)
-        {
-            AudioSource.PlayClipAtPoint(teleportSound, position.Value, teleportVolume);
-        }
-        else if (sfxSource2D != null)
-        {
-            sfxSource2D.PlayOneShot(teleportSound, teleportVolume);
-        }
+        for (int i = 0; i < sources.Length; i++)
+            if (playingKeys[i] == key && sources[i].isPlaying) return true;
+        return false;
     }
 }

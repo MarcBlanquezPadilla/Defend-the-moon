@@ -72,14 +72,7 @@ public class TurretUIManager : MonoBehaviour
         remainingEnemies = count;
         if (enemiesText != null)
         {
-            if (WaveSpawner.Instance != null && WaveSpawner.Instance.CurrentWave > 0)
-            {
-                enemiesText.text = $"WAVE {WaveSpawner.Instance.CurrentWave}/{WaveSpawner.Instance.TotalWaves} | ENEMIES: {remainingEnemies}";
-            }
-            else
-            {
-                enemiesText.text = $"ENEMIES: {remainingEnemies}";
-            }
+            enemiesText.text = $"ENEMIES: {remainingEnemies}";
         }
     }
 

@@ -21,14 +21,17 @@ public class Narrator : MonoBehaviour
     string pendingText;
     bool requesting;
     int currentPriority;
-    float lastSpoke;
+    float lastSpoke = float.NegativeInfinity;
 
     bool Busy => requesting || audioSource.isPlaying;
 
     void Awake()
     {
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
         foreach (var b in banks) byId[b.eventId] = b;
+        
     }
 
     void OnEnable()

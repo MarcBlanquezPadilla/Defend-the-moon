@@ -17,6 +17,6 @@ MonoBehaviour:
   overrideApiKey: 0
   endpoint: https://api.elevenlabs.io
   model: eleven_flash_v2_5
-  voiceId: JBFqnCBsd6RMkjVDRZzb
+  voiceId: pFZP5JQG7iQjIQuC4Bku
   sttLanguage: 
   sttIncludeAudioEvents: 0

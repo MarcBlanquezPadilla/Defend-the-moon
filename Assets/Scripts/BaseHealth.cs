@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class BaseHealth : MonoBehaviour
 {
@@ -8,6 +9,7 @@ public class BaseHealth : MonoBehaviour
 
     [Header("UI Managers de les 4 Torretes")]
     [SerializeField] private TurretUIManager[] turretUIs;
+    private bool isDead;
 
     private static BaseHealth _instance;
     public static BaseHealth Instance
@@ -47,6 +49,7 @@ public class BaseHealth : MonoBehaviour
         }
 
         currentHealth = maxHealth;
+        isDead = false;
     }
 
     private void Start()
@@ -64,23 +67,12 @@ public class BaseHealth : MonoBehaviour
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
         UpdateHealth();
-
-        if (currentHealth <= 0)
-        {
-            if (WaveSpawner.Instance != null)
-            {
-                WaveSpawner.Instance.TriggerDefeat();
-            }
-        }
     }
 
     private void UpdateHealth()
     {
         float healthPercent = maxHealth > 0 ? Mathf.Clamp01((float)currentHealth / maxHealth) : 0f;
-        if (turretUIs == null || turretUIs.Length == 0)
-        {
-            turretUIs = FindObjectsOfType<TurretUIManager>();
-        }
+
         if (turretUIs != null)
         {
             foreach (var ui in turretUIs)
@@ -88,6 +80,19 @@ public class BaseHealth : MonoBehaviour
                 if (ui != null) ui.UpdateHealthUI(healthPercent);
             }
         }
+
+        if (currentHealth <= 0 && !isDead)
+        {
+            isDead = true;
+            RestartScene();
+        }
+    }
+
+    private void RestartScene()
+    {
+        string sceneName = SceneManager.GetActiveScene().name;
+        Narrator.Instance.Say("loseText");
+        SceneChanger.Instance.LoadScene(sceneName, 7f);
     }
 
     public void ResetHealth()

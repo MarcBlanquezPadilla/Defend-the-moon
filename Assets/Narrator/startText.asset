@@ -10,10 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cbc41f85f3db0c648a7d74d66d3ab98a, type: 3}
-  m_Name: shoot
+  m_Name: startText
   m_EditorClassIdentifier: Assembly-CSharp::NarratorLineBank
-  eventId: overheat_warning
+  eventId: startText
   variants:
-  - Frena Madalena
+  - 'Welcome to KITOOS Prime, Captain. Prepare to defend the base from the robots.
+    Go to the selected turret and press the button. '
   priority: 0
   cooldown: 5
