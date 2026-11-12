@@ -30,16 +30,18 @@ public class PlayerFootsteps : MonoBehaviour
     {
         Vector3 currentPos = transform.position;
 
-        // Moviment horitzontal en el pla XZ
         Vector2 prevXZ = new Vector2(lastPosition.x, lastPosition.z);
         Vector2 currXZ = new Vector2(currentPos.x, currentPos.z);
         float delta = Vector2.Distance(currXZ, prevXZ);
 
-        // Si es un teleport o salt instantani gran (> 2.5 metres en 1 fotograma), no comptar com a pas
-        if (delta > 2.5f)
+        if (delta > 1.8f)
         {
             accumulatedDistance = 0f;
             lastPosition = currentPos;
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.PlayTeleport(currentPos);
+            }
             return;
         }
 

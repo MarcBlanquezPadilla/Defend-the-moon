@@ -27,11 +27,13 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip turretShotSound;
     [SerializeField] private AudioClip startingWaveSound;
     [SerializeField] private AudioClip footstepSound;
+    [SerializeField] private AudioClip teleportSound;
 
     [Header("Volumes")]
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.85f;
     [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.45f;
+    [SerializeField, Range(0f, 1f)] private float teleportVolume = 0.8f;
 
     private AudioSource musicSource;
     private AudioSource sfxSource2D;
@@ -64,14 +66,12 @@ public class AudioManager : MonoBehaviour
 
         LoadClipsIfNeeded();
 
-        // Music Source setup
         musicSource = gameObject.AddComponent<AudioSource>();
         musicSource.loop = true;
         musicSource.playOnAwake = false;
         musicSource.volume = musicVolume;
-        musicSource.spatialBlend = 0f; // 2D ambient
+        musicSource.spatialBlend = 0f;
 
-        // 2D SFX Source setup
         sfxSource2D = gameObject.AddComponent<AudioSource>();
         sfxSource2D.loop = false;
         sfxSource2D.playOnAwake = false;
@@ -94,6 +94,8 @@ public class AudioManager : MonoBehaviour
             startingWaveSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/starting_wave.wav");
         if (footstepSound == null)
             footstepSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/footsteps.wav");
+        if (teleportSound == null)
+            teleportSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/teleport.wav");
 #endif
     }
 
@@ -170,6 +172,20 @@ public class AudioManager : MonoBehaviour
             sfxSource2D.pitch = Random.Range(0.92f, 1.08f);
             sfxSource2D.PlayOneShot(footstepSound, footstepVolume);
             sfxSource2D.pitch = 1f;
+        }
+    }
+
+    public void PlayTeleport(Vector3? position = null)
+    {
+        if (teleportSound == null) return;
+
+        if (position.HasValue)
+        {
+            AudioSource.PlayClipAtPoint(teleportSound, position.Value, teleportVolume);
+        }
+        else if (sfxSource2D != null)
+        {
+            sfxSource2D.PlayOneShot(teleportSound, teleportVolume);
         }
     }
 }

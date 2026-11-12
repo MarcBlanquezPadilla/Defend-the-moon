@@ -42,7 +42,6 @@ public class WaveSpawner : MonoBehaviour
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
 
-        // Assegurar BaseHealth
         _ = BaseHealth.Instance;
 
         if (turretUIs == null || turretUIs.Length == 0)
@@ -111,7 +110,6 @@ public class WaveSpawner : MonoBehaviour
         waveInProgress = true;
         currentWave++;
 
-        // Important: quan comenca l'onada netegem el text de statusText (screenNum = 0) perque NO tapi la visio del jugador
         UpdateAllUIsStatus(0);
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlayStartingWave();
@@ -139,7 +137,6 @@ public class WaveSpawner : MonoBehaviour
 
         if (isGameOver) yield break;
 
-        // Comprovar si s'han guanyat totes les onades
         if (currentWave >= totalWavesToWin)
         {
             TriggerVictory();
@@ -275,7 +272,6 @@ public class WaveSpawner : MonoBehaviour
         {
             if (ui != null)
             {
-                // Si screenNum == 0 (onada en curs), buidem el text central per no tapar la visio
                 string msg = (screenNum != 0) ? $"GO TO TURRET {screenNum}" : "";
                 ui.SetStatusText(msg);
                 ui.SetNextScreen(screenNum);
@@ -335,6 +331,7 @@ public class WaveSpawner : MonoBehaviour
         {
             player.transform.position = deskPos[turretIndex];
             player.transform.rotation = Quaternion.Euler(0f, yawAngles[turretIndex], 0f);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlayTeleport(player.transform.position);
         }
     }
 
