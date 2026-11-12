@@ -26,10 +26,12 @@ public class AudioManager : MonoBehaviour
     [SerializeField] private AudioClip buttonPressedSound;
     [SerializeField] private AudioClip turretShotSound;
     [SerializeField] private AudioClip startingWaveSound;
+    [SerializeField] private AudioClip footstepSound;
 
     [Header("Volumes")]
     [SerializeField, Range(0f, 1f)] private float musicVolume = 0.35f;
     [SerializeField, Range(0f, 1f)] private float sfxVolume = 0.85f;
+    [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.45f;
 
     private AudioSource musicSource;
     private AudioSource sfxSource2D;
@@ -81,15 +83,6 @@ public class AudioManager : MonoBehaviour
 
     private void LoadClipsIfNeeded()
     {
-        if (backgroundMusic == null)
-            backgroundMusic = Resources.Load<AudioClip>("SFX/background");
-        if (buttonPressedSound == null)
-            buttonPressedSound = Resources.Load<AudioClip>("SFX/button_pressed");
-        if (turretShotSound == null)
-            turretShotSound = Resources.Load<AudioClip>("SFX/turret_shot");
-        if (startingWaveSound == null)
-            startingWaveSound = Resources.Load<AudioClip>("SFX/starting_wave");
-
 #if UNITY_EDITOR
         if (backgroundMusic == null)
             backgroundMusic = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/background.wav");
@@ -99,6 +92,8 @@ public class AudioManager : MonoBehaviour
             turretShotSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/turret_shot.wav");
         if (startingWaveSound == null)
             startingWaveSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/starting_wave.wav");
+        if (footstepSound == null)
+            footstepSound = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/SFX/footsteps.wav");
 #endif
     }
 
@@ -161,5 +156,20 @@ public class AudioManager : MonoBehaviour
             sfxSource2D.PlayOneShot(turretShotSound, sfxVolume);
         }
     }
-}
 
+    public void PlayFootstep(Vector3? position = null)
+    {
+        if (footstepSound == null) return;
+
+        if (position.HasValue)
+        {
+            AudioSource.PlayClipAtPoint(footstepSound, position.Value, footstepVolume);
+        }
+        else if (sfxSource2D != null)
+        {
+            sfxSource2D.pitch = Random.Range(0.92f, 1.08f);
+            sfxSource2D.PlayOneShot(footstepSound, footstepVolume);
+            sfxSource2D.pitch = 1f;
+        }
+    }
+}
