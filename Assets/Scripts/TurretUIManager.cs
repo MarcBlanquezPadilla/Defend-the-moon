@@ -19,7 +19,7 @@ public class TurretUIManager : MonoBehaviour
     [SerializeField] private Color heatWarningColor = new Color(1f, 0.6f, 0f, 1f);
     [SerializeField] private Color heatOverheatColor = new Color(1f, 0f, 0.2f, 1f);
     [SerializeField, Range(0f, 1f)] private float heatWarningThreshold = 0.65f;
-    
+
     [Header("Colors de la Barra de vida")]
     [SerializeField] private Color healthNormalColor = new Color(0f, 0.94f, 1f, 1f);
     [SerializeField] private Color healthWarningColor = new Color(1f, 0.6f, 0f, 1f);
@@ -151,7 +151,7 @@ public class TurretUIManager : MonoBehaviour
             overheatBar.color = heatNormalColor;
         }
     }
-    
+
     public void UpdateHealthUI(float fill)
     {
         if (healthBar == null) return;

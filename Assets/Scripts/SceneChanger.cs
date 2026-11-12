@@ -90,7 +90,6 @@ public class SceneChanger : MonoBehaviour
         graphic.enabled = r < OpenRadius - 0.01f;
     }
 
-
     public void LoadScene(string sceneName, float time = 0f) => StartCoroutine(LoadRoutine(sceneName, time));
 
     IEnumerator LoadRoutine(string sceneName, float time = 0f)

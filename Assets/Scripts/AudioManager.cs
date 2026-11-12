@@ -73,7 +73,6 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-
     public AudioSource Play(string key, Vector3? position = null, float volumeMultiplier = 1f, float pitch = 1f)
     {
         if (!byKey.TryGetValue(key, out var sound) || sound.clips == null || sound.clips.Length == 0)
@@ -111,7 +110,6 @@ public class AudioManager : MonoBehaviour
     {
         for (int i = 0; i < sources.Length; i++)
             if (!sources[i].isPlaying) return i;
-
 
         if (!stealOldestIfFull) return -1;
 

@@ -51,7 +51,6 @@ public class WaveSpawner : MonoBehaviour
         Narrator.Instance.Say("startText");
     }
 
-
     public void StartSpawner()
     {
         TryStartWaveFromTurret(nextRequiredTurret);
@@ -73,7 +72,6 @@ public class WaveSpawner : MonoBehaviour
     {
         waveInProgress = true;
         currentWave++;
-        
 
         yield return new WaitForSeconds(startDelay);
 

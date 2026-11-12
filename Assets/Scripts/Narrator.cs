@@ -31,7 +31,7 @@ public class Narrator : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         foreach (var b in banks) byId[b.eventId] = b;
-        
+
     }
 
     void OnEnable()

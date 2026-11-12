@@ -56,7 +56,7 @@ public class Canon : MonoBehaviour
                 shootParticle.transform.SetParent(transform, true);
             }
         }
-        
+
         if (tracerPrefab != null && PoolManager.Instance != null)
         {
             GameObject tracer = PoolManager.Instance.Spawn(tracerPrefab, transform.position, transform.rotation);

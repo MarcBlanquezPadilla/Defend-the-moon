@@ -3,8 +3,6 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-// Colocar en Assets/Editor/ImpactFxCreator.cs
-// Menu: Tools > VFX > Ground Impact Creator
 public class ImpactFxCreator : EditorWindow
 {
     const string Folder = "Assets/VFX";
@@ -52,7 +50,6 @@ public class ImpactFxCreator : EditorWindow
 
         var root = new GameObject(PrefabName);
 
-        // Raiz: destello. Su duracion cubre a los hijos para que el callback de parada espere a todos.
         var flash = root.AddComponent<ParticleSystem>();
         Setup(flash, duration, 0.1f, flashColor, 1f * scale, add);
         var fs = flash.sizeOverLifetime; fs.enabled = true;
@@ -60,7 +57,6 @@ public class ImpactFxCreator : EditorWindow
         Burst(flash, 1);
         Shape(flash, false, 0, 0);
 
-        // Chispas
         var sparks = Child(root, "Sparks");
         Setup(sparks, duration, 0.45f, sparkColor, 0.05f * scale, add);
         var sm = sparks.main;
@@ -77,7 +73,6 @@ public class ImpactFxCreator : EditorWindow
         FadeOut(sparks, sparkColor, Color.red);
         ShrinkOverLife(sparks, 1f, 0f);
 
-        // Polvo
         var dust = Child(root, "Dust");
         Setup(dust, duration, 0.9f, dustColor, 0.4f * scale, alpha);
         var dm = dust.main;
@@ -93,7 +88,6 @@ public class ImpactFxCreator : EditorWindow
         var dr = dust.rotationOverLifetime; dr.enabled = true;
         dr.z = new ParticleSystem.MinMaxCurve(-0.6f, 0.6f);
 
-        // Escombros
         var debris = Child(root, "Debris");
         Setup(debris, duration, 0.8f, debrisColor, 0.04f * scale, alpha);
         var bm = debris.main;
@@ -105,7 +99,6 @@ public class ImpactFxCreator : EditorWindow
         Shape(debris, true, 50f, 0.03f * scale);
         FadeOut(debris, debrisColor, debrisColor);
 
-        // Reciclado por el PoolManager
         root.AddComponent<PooledParticle>();
 
         string path = $"{Folder}/{PrefabName}.prefab";
@@ -116,8 +109,6 @@ public class ImpactFxCreator : EditorWindow
         Selection.activeObject = prefab;
         Debug.Log($"Prefab creado en {path}");
     }
-
-    // ---------- Helpers de particulas ----------
 
     static ParticleSystem Child(GameObject parent, string name)
     {
@@ -153,7 +144,6 @@ public class ImpactFxCreator : EditorWindow
         em.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)count) });
     }
 
-    // El cono apunta a +Z: el prefab se spawnea con LookRotation(hit.normal)
     static void Shape(ParticleSystem ps, bool enabled, float angle, float radius)
     {
         var sh = ps.shape;
@@ -181,8 +171,6 @@ public class ImpactFxCreator : EditorWindow
         s.enabled = true;
         s.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, start, 1, end));
     }
-
-    // ---------- Texturas y materiales ----------
 
     static Texture2D GetSoftCircle()
     {
@@ -232,7 +220,6 @@ public class ImpactFxCreator : EditorWindow
         if (mat.HasProperty("_MainTex")) mat.SetTexture("_MainTex", tex);
         if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
 
-        // Transparente (URP Particles Unlit)
         if (mat.HasProperty("_Surface"))
         {
             mat.SetFloat("_Surface", 1f);
