@@ -5,6 +5,7 @@ using UnityEngine.AI;
 public class EnemyController : MonoBehaviour
 {
     public float destroyDelay = 4f;
+    public float dmg = 5;
 
     private NavMeshAgent agent;
     private Animator anim;
@@ -66,7 +67,8 @@ public class EnemyController : MonoBehaviour
 
         if (anim != null)
         {
-            anim.SetTrigger("Hit");
+            anim.enabled = false;
+            foreach (var rb in GetComponentsInChildren<Rigidbody>()) rb.isKinematic = false;
         }
 
         Destroy(gameObject, destroyDelay);
@@ -80,11 +82,11 @@ public class EnemyController : MonoBehaviour
         if (other.CompareTag("Bullet"))
         {
             TakeHit();
-            Destroy(other.gameObject);
         }
         // 2. Si arriba i toca la caseta -> es destrueix a l'instant sense animació
         else if (other.CompareTag("Base"))
         {
+            BaseHealth.Instance.DoDmg(5);
             isDead = true;
             Destroy(gameObject); // Desapareix immediatament al mateix frame
         }

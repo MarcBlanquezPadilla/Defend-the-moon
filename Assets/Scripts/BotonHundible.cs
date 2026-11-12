@@ -37,7 +37,6 @@ public class BotonHundible : MonoBehaviour
             audioSource.PlayOneShot(pressSound);
         }
 
-        // Intenta iniciar l'onada des d'aquesta torreta específica
         if (WaveSpawner.Instance != null)
         {
             WaveSpawner.Instance.TryStartWaveFromTurret(turretIndex);

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbc41f85f3db0c648a7d74d66d3ab98a, type: 3}
   m_Name: shoot
   m_EditorClassIdentifier: Assembly-CSharp::NarratorLineBank
-  eventId: shoot
+  eventId: overheat_warning
   variants:
-  - Hello
+  - Frena Madalena
   priority: 0
   cooldown: 5

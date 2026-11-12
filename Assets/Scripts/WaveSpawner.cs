@@ -9,7 +9,8 @@ public class WaveSpawner : MonoBehaviour
 
     [Header("Referències")]
     public GameObject enemyPrefab;
-    public Transform targetPoint;
+    [Tooltip("Los 4 puntos objetivo. Cada enemigo va al más cercano a su punto de spawn")]
+    public Transform[] targetPoints;
 
     [Tooltip("Les 4 zones de spawn correlatives a les 4 torretes (Índex 0, 1, 2, 3)")]
     public BoxCollider[] spawnZones;
@@ -35,16 +36,14 @@ public class WaveSpawner : MonoBehaviour
 
     private void Start()
     {
-        // Tria la primera torreta a l'atzar en començar i avisa a les pantalles
         nextRequiredTurret = Random.Range(0, spawnZones.Length);
-        UpdateAllUIsStatus($"GO TO TURRET {nextRequiredTurret + 1}");
+        UpdateAllUIsStatus(nextRequiredTurret + 1);
     }
 
     public void TryStartWaveFromTurret(int turretIndex)
     {
         if (waveInProgress) return;
 
-        // Només permet iniciar si el jugador prem el botó de la torreta indicada
         if (turretIndex != nextRequiredTurret)
         {
             return;
@@ -58,8 +57,7 @@ public class WaveSpawner : MonoBehaviour
         waveInProgress = true;
         currentWave++;
 
-        // Amaga el text de totes les pantalles un cop comença l'onada
-        UpdateAllUIsStatus("");
+        UpdateAllUIsStatus(0);
 
         int enemiesToSpawn = initialEnemyCount + ((currentWave - 1) * extraEnemiesPerWave);
         BoxCollider activeZone = spawnZones[turretIndex];
@@ -69,7 +67,6 @@ public class WaveSpawner : MonoBehaviour
             Narrator.Instance.Say("wave_start");
         }
 
-        // Fa sortir els enemics per la zona corresponent a aquesta torreta
         for (int i = 0; i < enemiesToSpawn; i++)
         {
             SpawnEnemyInZone(activeZone);
@@ -77,10 +74,8 @@ public class WaveSpawner : MonoBehaviour
             yield return new WaitForSeconds(timeBetweenSpawns);
         }
 
-        // Espera fins que s'hagin eliminat tots els enemics
         yield return new WaitUntil(() => AreAllEnemiesDestroyed());
 
-        // Tria la següent torreta (forçant que sigui diferent de l'actual)
         int newTurret = nextRequiredTurret;
         while (newTurret == nextRequiredTurret && spawnZones.Length > 1)
         {
@@ -90,8 +85,7 @@ public class WaveSpawner : MonoBehaviour
 
         waveInProgress = false;
 
-        // Torna a mostrar el text indicant la nova torreta
-        UpdateAllUIsStatus($"GO TO TURRET {nextRequiredTurret + 1}");
+        UpdateAllUIsStatus(nextRequiredTurret + 1);
     }
 
     private bool AreAllEnemiesDestroyed()
@@ -115,7 +109,7 @@ public class WaveSpawner : MonoBehaviour
 
         if (newEnemy.TryGetComponent<EnemyController>(out EnemyController controller))
         {
-            controller.SetTarget(targetPoint);
+            controller.SetTarget(GetNearestTarget(randomPoint));
         }
     }
 
@@ -140,12 +134,17 @@ public class WaveSpawner : MonoBehaviour
         }
     }
 
-    private void UpdateAllUIsStatus(string message)
+    private void UpdateAllUIsStatus(int screenNum)
     {
         if (turretUIs == null) return;
         foreach (var ui in turretUIs)
         {
-            if (ui != null) ui.SetStatusText(message);
+            if (ui != null)
+            {
+                string msg = screenNum != 0 ? $"GO TO TURRET {screenNum}" : "";
+                ui.SetStatusText(msg);
+                ui.SetNextScreen(screenNum);
+            }
         }
     }
 
@@ -158,5 +157,24 @@ public class WaveSpawner : MonoBehaviour
             Random.Range(-extents.z, extents.z)
         );
         return box.transform.TransformPoint(box.center + localPoint);
+    }
+
+    private Transform GetNearestTarget(Vector3 from)
+    {
+        Transform best = null;
+        float bestDistance = float.MaxValue;
+
+        foreach (Transform t in targetPoints)
+        {
+            if (t == null) continue;
+
+            float d = (t.position - from).sqrMagnitude;
+            if (d < bestDistance)
+            {
+                bestDistance = d;
+                best = t;
+            }
+        }
+        return best;
     }
 }

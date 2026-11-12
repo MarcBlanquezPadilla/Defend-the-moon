@@ -6,67 +6,56 @@ public class TurretUIManager : MonoBehaviour
 {
     [Header("Elements de Stats UI")]
     [SerializeField] private TextMeshProUGUI enemiesText;
-    [SerializeField] private TextMeshProUGUI statusText; // Text d'estat / propera torreta
+    [SerializeField] private TextMeshProUGUI statusText;
     [SerializeField] private Image overheatBar;
+    [SerializeField] private Image healthBar;
+    [SerializeField] private int screenNum = 0;
+
+    [Header("Outline")]
+    [SerializeField] private GameObject outline;
 
     [Header("Colors de la Barra d'Escalfament")]
-    [SerializeField] private Color normalColor = new Color(0f, 0.94f, 1f, 1f);
-    [SerializeField] private Color warningColor = new Color(1f, 0.6f, 0f, 1f);
-    [SerializeField] private Color overheatColor = new Color(1f, 0f, 0.2f, 1f);
+    [SerializeField] private Color heatNormalColor = new Color(0f, 0.94f, 1f, 1f);
+    [SerializeField] private Color heatWarningColor = new Color(1f, 0.6f, 0f, 1f);
+    [SerializeField] private Color heatOverheatColor = new Color(1f, 0f, 0.2f, 1f);
+    [SerializeField, Range(0f, 1f)] private float heatWarningThreshold = 0.65f;
+    
+    [Header("Colors de la Barra de vida")]
+    [SerializeField] private Color healthNormalColor = new Color(0f, 0.94f, 1f, 1f);
+    [SerializeField] private Color healthWarningColor = new Color(1f, 0.6f, 0f, 1f);
+    [SerializeField] private Color healthCriticalColor = new Color(1f, 0f, 0.2f, 1f);
+    [SerializeField, Range(0f, 1f)] private float healthWarningThreshold = 0.66f;
+    [SerializeField, Range(0f, 1f)] private float healthCriticalThreshold = 0.33f;
 
     [Header("Referència a la Torreta")]
     [SerializeField] private GunController turret;
+    [Header("Referència a la BaseHealth")]
+    [SerializeField] private BaseHealth baseHealth;
 
-    [Header("Paràmetres de Torreta")]
-    public float maxHeat = 100f;
-    [SerializeField] private float heatPerShot = 6f;
-    [SerializeField] private float coolingRate = 18f;
-
-    private float currentHeat = 0f;
     private int remainingEnemies = 0;
-    private bool isOverheated = false;
+
+    private void OnEnable()
+    {
+        if (turret != null)
+        {
+            turret.HeatChanged += UpdateHeatUI;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (turret != null)
+        {
+            turret.HeatChanged -= UpdateHeatUI;
+        }
+    }
 
     private void Start()
     {
-        currentHeat = 0f;
-        UpdateHeatUI();
-    }
-
-    private void Update()
-    {
-        if (currentHeat > 0)
+        if (turret != null)
         {
-            currentHeat -= coolingRate * Time.deltaTime;
-            currentHeat = Mathf.Clamp(currentHeat, 0, maxHeat);
-
-            if (isOverheated && currentHeat < maxHeat * 0.2f)
-            {
-                isOverheated = false;
-            }
-
-            UpdateHeatUI();
+            UpdateHeatUI(turret.Heat01, turret.IsOverheated);
         }
-    }
-
-    public void OnShotFired()
-    {
-        if (isOverheated) return;
-
-        currentHeat += heatPerShot;
-
-        if (currentHeat >= maxHeat)
-        {
-            currentHeat = maxHeat;
-            isOverheated = true;
-            if (turret != null) turret.SetFiring(false);
-
-            if (Narrator.Instance != null)
-            {
-                Narrator.Instance.Say("overheat_warning");
-            }
-        }
-
-        UpdateHeatUI();
     }
 
     public void SetEnemyCount(int count)
@@ -86,27 +75,56 @@ public class TurretUIManager : MonoBehaviour
         }
     }
 
-    public bool CanShoot() => !isOverheated;
-
-    private void UpdateHeatUI()
+    public void SetNextScreen(int screenNum)
     {
-        if (overheatBar != null)
+        if (!outline) return;
+        if (screenNum == this.screenNum)
         {
-            float fill = currentHeat / maxHeat;
-            overheatBar.fillAmount = fill;
+            outline.SetActive(true);
+        }
+        else
+        {
+            outline.SetActive(false);
+        }
+    }
 
-            if (isOverheated)
-            {
-                overheatBar.color = overheatColor;
-            }
-            else if (fill > 0.65f)
-            {
-                overheatBar.color = warningColor;
-            }
-            else
-            {
-                overheatBar.color = normalColor;
-            }
+    private void UpdateHeatUI(float fill, bool isOverheated)
+    {
+        if (overheatBar == null) return;
+
+        overheatBar.fillAmount = fill;
+
+        if (isOverheated)
+        {
+            overheatBar.color = heatOverheatColor;
+        }
+        else if (fill > heatWarningThreshold)
+        {
+            overheatBar.color = heatWarningColor;
+        }
+        else
+        {
+            overheatBar.color = heatNormalColor;
+        }
+    }
+    
+    public void UpdateHealthUI(float fill)
+    {
+        if (healthBar == null) return;
+
+        healthBar.fillAmount = fill;
+
+        if (fill < healthCriticalThreshold)
+        {
+            healthBar.color = healthCriticalColor;
+        }
+        else if (fill < healthWarningThreshold)
+        {
+            healthBar.color = healthWarningColor;
+        }
+        else
+        {
+            healthBar.color = healthNormalColor;
         }
     }
 }
